@@ -2,7 +2,8 @@ import { motion } from "motion/react";
 import type { ReactNode, Ref } from "react";
 import type { CatalogBike, CatalogContact } from "../types.ts";
 import { openItemVariants } from "./Configurator.tsx";
-import { IconLeft, IconRight } from "./Icons.tsx";
+import { whatsappMessage } from "../engine/whatsapp.ts";
+import { IconLeft, IconRight, IconWhatsApp } from "./Icons.tsx";
 import "./catalog.css";
 
 interface CatalogDetailsProps {
@@ -21,6 +22,7 @@ export function CatalogDetails({
   model, contact, contactIcon, backLabel, backRef, onBack, unit, reduced, inert,
 }: CatalogDetailsProps) {
   const variants = (item: number) => openItemVariants("x", 28 * unit, 2 + item, reduced);
+  const whatsapp = contact.information?.whatsappUrl;
 
   return (
     <section className="catalog-details" id="configuration" aria-labelledby="catalog-title" inert={inert}>
@@ -43,17 +45,21 @@ export function CatalogDetails({
           ))}
         </motion.dl>
         <motion.div className="catalog-contact" variants={variants(4)}>
-          <a className="catalog-cta" href={contact.url} target="_blank" rel="noopener noreferrer">
-            {contactIcon}
-            {contact.label}
-            {!contactIcon && <IconRight />}
-          </a>
+          <div className="catalog-contact-links">
+            {whatsapp && (
+              <a className="catalog-cta" href={whatsappMessage(whatsapp, `Oi! Quero saber o preço da ${model.brand} ${model.name}.`)} target="_blank" rel="noopener noreferrer">
+                <IconWhatsApp />
+                Consultar no WhatsApp
+              </a>
+            )}
+            <a className={whatsapp ? "catalog-cta catalog-cta-secondary" : "catalog-cta"} href={contact.url} target="_blank" rel="noopener noreferrer">
+              {contactIcon}
+              {contact.label}
+              {!contactIcon && <IconRight />}
+            </a>
+          </div>
           <p>Consulte preço, disponibilidade e medidas na loja.</p>
         </motion.div>
-        <motion.footer className="catalog-source" variants={variants(5)}>
-          {model.sourceNote && <p>{model.sourceNote}</p>}
-          <a href={model.source.url} target="_blank" rel="noopener noreferrer">{model.source.label}</a>
-        </motion.footer>
       </div>
     </section>
   );

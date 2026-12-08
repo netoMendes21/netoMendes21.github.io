@@ -136,26 +136,10 @@
   outline-color: var(--accent);
 }
 
-.catalog-contact p,
-.catalog-source {
+.catalog-contact p {
   margin: 0;
   font-size: max(12px, 14 * var(--u));
   line-height: 1.45;
-}
-
-.catalog-source {
-  margin-top: calc(18 * var(--u));
-  color: color-mix(in srgb, var(--ink) 78%, var(--stage));
-}
-
-.catalog-source p {
-  margin: 0 0 0.35em;
-}
-
-.loja .catalog-source a {
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
 }
 
 .stage[data-mobile="true"][data-catalog="true"] .lineup-title {

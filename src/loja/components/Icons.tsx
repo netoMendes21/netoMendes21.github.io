@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import type { PartIcon } from "../types.ts";
+import instagram from "./instagram.svg";
+import whatsapp from "./whatsapp.svg";
 
 function Icon({ children, viewBox = "0 0 24 24" }: { children: ReactNode; viewBox?: string }) {
   return (
@@ -46,18 +48,11 @@ export const IconBag = () => (
 );
 
 export const IconInstagram = () => (
-  <Icon>
-    <rect x="3" y="3" width="18" height="18" rx="5" />
-    <circle cx="12" cy="12" r="4" />
-    <circle cx="17.4" cy="6.8" r="1" fill="currentColor" stroke="none" />
-  </Icon>
+  <img className="icon" src={instagram} alt="" aria-hidden="true" />
 );
 
 export const IconWhatsApp = () => (
-  <Icon>
-    <path d="M4 20l1.3-3.9A8 8 0 1 1 8.2 19L4 20z" />
-    <path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.3-1.8-1-1 .8c-1-.4-1.8-1.2-2.2-2.2l.8-1-1-1.8L9 9.5z" />
-  </Icon>
+  <img className="icon" src={whatsapp} alt="" aria-hidden="true" />
 );
 
 const partIcons: Record<PartIcon, ReactNode> = {

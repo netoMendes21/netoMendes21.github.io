@@ -10,10 +10,41 @@
     <meta name="theme-color" content="#0b1020" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <style>
+      .multbike-loading { display: none; }
+      html[data-store="multbike"] { background: #f3f5ec; }
+      html[data-store="multbike"] body { margin: 0; }
+      html[data-store="multbike"] #root:empty + .multbike-loading,
+      .store-load-error {
+        display: grid;
+        min-height: 100svh;
+        box-sizing: border-box;
+        place-content: center;
+        justify-items: center;
+        gap: 16px;
+        padding: 24px;
+        background: #f3f5ec;
+        color: #172213;
+        font: 1rem system-ui, sans-serif;
+        text-align: center;
+      }
+      .multbike-loading strong { font-size: clamp(1.3rem, 5vw, 1.75rem); }
+      .multbike-loading p, .store-load-error p { margin: 0; }
+      .multbike-loading::after {
+        content: "";
+        width: min(36vw, 132px);
+        height: clamp(172px, 34svh, 280px);
+        border-radius: 1000px;
+        background: linear-gradient(160deg, #e4efd1, #f4d4e2);
+      }
+    </style>
     <script>
       // Portfólio: aplica o tema salvo antes da primeira pintura (evita "flash").
       // As lojas (/NomeDaLoja) têm identidade própria e ignoram este tema.
       try {
+        if (/^\/multbike(?:\/(?:index\.html)?)?$/i.test(location.pathname)) {
+          document.documentElement.dataset.store = "multbike";
+        }
         var isPortfolio = /^\/(index\.html)?$/.test(location.pathname);
         if (isPortfolio && localStorage.getItem("portfolio-theme") === "light") {
           document.documentElement.dataset.theme = "light";
@@ -27,6 +58,10 @@
   </head>
   <body>
     <div id="root"></div>
+    <div class="multbike-loading" role="status">
+      <strong>Mult Bike Campos</strong>
+      <p>Carregando catálogo…</p>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

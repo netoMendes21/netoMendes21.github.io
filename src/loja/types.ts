@@ -116,6 +116,16 @@ interface StoreIdentity {
 export interface CatalogContact {
   url: string;
   label: string;
+  information?: StoreInformation;
+}
+
+export interface StoreInformation {
+  street: string;
+  city: string;
+  postalCode: string;
+  mapsUrl: string;
+  openingHours: string;
+  whatsappUrl: string;
 }
 
 export interface CatalogBike extends Omit<BikeModel, "price"> {
@@ -123,8 +133,6 @@ export interface CatalogBike extends Omit<BikeModel, "price"> {
   category: string;
   description: string;
   specs: { label: string; value: string }[];
-  source: { label: string; url: string };
-  sourceNote?: string;
 }
 
 export interface ConfigurableStore extends StoreIdentity {

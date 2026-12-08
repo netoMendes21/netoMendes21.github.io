@@ -10,11 +10,7 @@ import evoloPreta from "./bikes/evolo-preta.webp";
 import cairu from "./bikes/cairu-star.webp";
 import "./theme.css";
 
-const evoloSource = {
-  label: "Catálogo da linha Evolo · WIP",
-  url: "https://wip.com.br/images/catalogo/Catlogo_de_Bikes_2025.pdf#page=3",
-};
-const evoloNote = "O catálogo reúne diferentes montagens Evolo. Confirme o aro e o conjunto de marchas desta unidade com a loja.";
+const instagramUrl = "https://www.instagram.com/multbike__/";
 
 const config: StoreConfig = {
   name: "Mult Bike Campos",
@@ -26,8 +22,19 @@ const config: StoreConfig = {
   currency: "BRL",
   fonts: { sans: "Inter Tight", serif: "Newsreader" },
   stage: { background: "#f3f5ec", ink: "#172213" },
-  autoplay: { enabled: true, idleMs: 1800 },
-  catalog: { url: "https://www.instagram.com/multbike__/", label: "Consultar no Instagram" },
+  autoplay: { enabled: true, idleMs: 7000 },
+  catalog: {
+    url: instagramUrl,
+    label: "Ver no Instagram",
+    information: {
+      street: "Av. José Alves de Azevedo, 214",
+      city: "Campos dos Goytacazes/RJ",
+      postalCode: "28025-496",
+      mapsUrl: "https://www.google.com/maps/search/?api=1&query=Mult+Bike+Campos+Av.+Jos%C3%A9+Alves+de+Azevedo+214+Campos+dos+Goytacazes+RJ",
+      openingHours: "[HORÁRIO A CONFIRMAR]",
+      whatsappUrl: "https://wa.me/5522996051850",
+    },
+  },
   models: [
     {
       id: "trinity-m1",
@@ -43,8 +50,6 @@ const config: StoreConfig = {
         { label: "Bagagem", value: "Cesta metálica" },
         { label: "Assento traseiro", value: "Com encosto" },
       ],
-      source: { label: "Linha M1 Tank · Trinity", url: "https://www.trinityimportacao.com.br/" },
-      sourceNote: "A Trinity declara até 45 km de autonomia para a versão 1.0 de lítio. Confirme a bateria e a versão da unidade com a loja.",
     },
     {
       id: "south-rosa",
@@ -60,8 +65,6 @@ const config: StoreConfig = {
         { label: "Transmissão fotografada", value: "Sem câmbio externo" },
         { label: "Proteção", value: "Paralamas e cobre-corrente" },
       ],
-      source: { label: "Referência da linha Love Girl · Personal Biker", url: "https://personalbiker.com.br/lojapb/produto/bicicleta-aro-26-mtb-18-marchas-feminina-south/" },
-      sourceNote: "A referência descreve uma montagem com câmbio. As características acima correspondem à foto da Mult Bike.",
     },
     {
       id: "south-hunter",
@@ -77,8 +80,6 @@ const config: StoreConfig = {
         { label: "Garfo", value: "Rígido" },
         { label: "Transmissão", value: "Câmbio dianteiro e traseiro" },
       ],
-      source: { label: "Referência South Hunter · Iza Motos", url: "https://www.izamotos.com/bicicleta-aro-26-south-hunter-preto" },
-      sourceNote: "A Hunter de referência tem aro 26 e 18 marchas. Confirme o aro e a transmissão da unidade azul com a loja.",
     },
     {
       id: "thor-mtb",
@@ -94,8 +95,6 @@ const config: StoreConfig = {
         { label: "Freio dianteiro", value: "A disco" },
         { label: "Pneus", value: "Cravados com faixa marrom" },
       ],
-      source: { label: "Quadros MTB · Thor Industrial", url: "https://thorindustrial.com.br/linha-thor/" },
-      sourceNote: "A indicação de aro aparece na roda fotografada. A fonte identifica a linha de quadros Thor.",
     },
     {
       id: "evolo-branca",
@@ -111,8 +110,6 @@ const config: StoreConfig = {
         { label: "Freio dianteiro", value: "A disco" },
         { label: "Transmissão", value: "Com marchas" },
       ],
-      source: evoloSource,
-      sourceNote: evoloNote,
     },
     {
       id: "evolo-rosa",
@@ -128,8 +125,6 @@ const config: StoreConfig = {
         { label: "Suspensão", value: "Dianteira" },
         { label: "Transmissão", value: "Com marchas" },
       ],
-      source: evoloSource,
-      sourceNote: evoloNote,
     },
     {
       id: "evolo-preta",
@@ -145,8 +140,6 @@ const config: StoreConfig = {
         { label: "Transmissão", value: "Com marchas" },
         { label: "Pneus", value: "Cravados" },
       ],
-      source: evoloSource,
-      sourceNote: evoloNote,
     },
     {
       id: "cairu-star",
@@ -162,7 +155,6 @@ const config: StoreConfig = {
         { label: "Freios", value: "V-brake" },
         { label: "Bagagem", value: "Cesta dianteira" },
       ],
-      source: { label: "Ficha Cairu Star Girl · Casa Petrônio", url: "https://www.casapetronio.com.br/bicicleta-aro-20-stargirl-c-cesta-rosa-pink-ciclo-cairu" },
     },
   ],
   parts: [],
@@ -176,7 +168,7 @@ const config: StoreConfig = {
     configureTitle: "Detalhes",
     configureTitleEm: "da bike",
     aboutTitle: "Mult Bike Campos",
-    aboutText: "Bicicletas de passeio, modelos infantis, mountain bikes e mobilidade elétrica em Campos dos Goytacazes, RJ. As imagens do catálogo foram preparadas a partir das fotos da loja. Consulte o Instagram para informações sobre as unidades.",
+    aboutText: "Bicicletas de passeio, modelos infantis, mountain bikes e mobilidade elétrica em Campos dos Goytacazes, RJ.",
     emptyBag: "Sua sacola está vazia.",
     total: "Total",
     checkout: "Finalizar",
