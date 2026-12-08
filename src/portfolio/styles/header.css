@@ -113,13 +113,13 @@
 }
 
 .theme-icon-sun {
-  mask-image: url("../../assets/icons/sun.svg");
-  -webkit-mask-image: url("../../assets/icons/sun.svg");
+  mask-image: url("../assets/icons/sun.svg");
+  -webkit-mask-image: url("../assets/icons/sun.svg");
 }
 
 .theme-icon-moon {
-  mask-image: url("../../assets/icons/moon.svg");
-  -webkit-mask-image: url("../../assets/icons/moon.svg");
+  mask-image: url("../assets/icons/moon.svg");
+  -webkit-mask-image: url("../assets/icons/moon.svg");
 }
 
 .theme-icon-moon,

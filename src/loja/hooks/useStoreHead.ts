@@ -1,0 +1,80 @@
+import { useEffect } from "react";
+import type { StoreConfig } from "../types.ts";
+
+function setMeta(name: string, content: string) {
+  let meta = document.querySelector<HTMLMetaElement>(`meta[name="${name}"]`);
+  if (!meta) {
+    meta = document.createElement("meta");
+    meta.name = name;
+    document.head.append(meta);
+  }
+  meta.content = content;
+}
+
+function fontLink(family: string, axes: string) {
+  const href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(family).replace(/%20/g, "+")}:${axes}&display=swap`;
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = href;
+  return link;
+}
+
+/** Ícone gerado com a inicial da loja, usado quando não há favicon próprio. */
+function letterFavicon(letter: string, background: string, color: string) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="${background}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="36" fill="${color}">${letter}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+/**
+ * Dá à loja a identidade própria dela: título, descrição, cor do navegador,
+ * favicon e fontes. Retorna uma Promise que resolve quando as fontes carregam.
+ */
+export function loadStoreFonts(config: StoreConfig) {
+  const links = [
+    fontLink(config.fonts.sans, "wght@300;400;500;600;700"),
+    fontLink(config.fonts.serif, "ital,wght@1,400"),
+  ];
+
+  const loaded = links.map(
+    (link) =>
+      new Promise<void>((resolve) => {
+        link.addEventListener("load", () => resolve(), { once: true });
+        link.addEventListener("error", () => resolve(), { once: true });
+        document.head.append(link);
+      }),
+  );
+
+  const ready = Promise.all(loaded).then(() =>
+    Promise.allSettled([
+      document.fonts.load(`700 64px "${config.fonts.sans}"`),
+      document.fonts.load(`italic 400 64px "${config.fonts.serif}"`),
+    ]),
+  );
+
+  return { ready, cleanup: () => links.forEach((link) => link.remove()) };
+}
+
+export function useStoreHead(config: StoreConfig) {
+  useEffect(() => {
+    const first = config.models[0]?.palette;
+    document.title = `${config.name} — ${config.tagline}`;
+    setMeta("description", `${config.name}: ${config.tagline}.`);
+    setMeta("theme-color", config.stage.background);
+    document.documentElement.style.background = config.stage.background;
+    document.documentElement.lang = config.locale;
+
+    let icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (!icon) {
+      icon = document.createElement("link");
+      icon.rel = "icon";
+      document.head.append(icon);
+    }
+    icon.href =
+      config.favicon ??
+      letterFavicon(
+        config.name.charAt(0).toUpperCase(),
+        first?.surface ?? config.stage.ink,
+        first?.onSurface ?? config.stage.background,
+      );
+  }, [config]);
+}

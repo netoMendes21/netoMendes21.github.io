@@ -1,3 +1,5 @@
+/* Fontes do portfólio (as lojas carregam as suas próprias). */
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
 /* A ordem preserva a cascata: base, áreas da página e adaptações. */
 @import url("./base.css");
 @import url("./header.css");

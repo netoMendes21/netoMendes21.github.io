@@ -1,0 +1,1205 @@
+/*
+ * Template de loja de bikes. Todas as cores vêm de variáveis definidas
+ * pelo config da loja (src/lojas/<Loja>/config.ts):
+ *   --stage / --ink           fundo e texto do cenário
+ *   --cobalt / --cobalt-hi    cápsula/painel e marca d'água
+ *   --plus                    botão "+"
+ *   --tint                    seleção e brilho do cenário
+ *   --on                      texto sobre a cápsula
+ *   --accent                  "Voltar" e aba ativa
+ * Medidas usam --u: 1 unidade do quadro de 1440×956 (ou 390×844 no celular).
+ */
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+.loja {
+  --theme-time: 0.7s cubic-bezier(0.45, 0, 0.2, 1);
+  color-scheme: light;
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+  background: var(--stage);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.loja *,
+.loja *::before,
+.loja *::after {
+  box-sizing: border-box;
+}
+
+.loja button,
+.loja a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.loja button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.loja a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.loja :is(button, a, [role="button"]):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.icon {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ palco */
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  /* "clip" impede que foco ou teclado rolem o palco e desloquem a cena. */
+  overflow: clip;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.stage[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+/* Brilho suave atrás das bikes, tingido pela cor do modelo em destaque. */
+.stage-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stage-glow-layer {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse calc(560 * var(--u)) calc(380 * var(--u)) at 50%
+        calc(var(--frame-y) + 470 * var(--u)),
+      color-mix(in srgb, var(--cobalt) 30%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse calc(900 * var(--u)) calc(520 * var(--u)) at 50% 100%,
+      color-mix(in srgb, var(--tint) 85%, transparent),
+      transparent 75%
+    );
+}
+
+.stage[data-mobile="true"] .stage-glow-layer {
+  background: radial-gradient(
+    ellipse calc(260 * var(--u)) calc(260 * var(--u)) at 50% calc(290 * var(--u)),
+    color-mix(in srgb, var(--cobalt) 30%, transparent),
+    transparent 70%
+  );
+}
+
+/* ---------------------------------------------------------------- menu */
+.site-nav {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.site-nav a {
+  pointer-events: auto;
+}
+
+.logo {
+  position: absolute;
+  left: calc(var(--frame-x) + 70 * var(--u));
+  top: calc(var(--frame-y) + 36 * var(--u));
+  font-size: max(13px, 22 * var(--u));
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: color var(--theme-time);
+}
+
+.logo img {
+  display: block;
+  height: max(22px, 34 * var(--u));
+  width: auto;
+}
+
+.nav-links {
+  position: absolute;
+  top: calc(var(--frame-y) + 38 * var(--u));
+  right: calc(var(--frame-x) + 71 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(36 * var(--u));
+  font-size: max(11px, 14 * var(--u));
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+
+.nav-links > a:not(.bag-link) {
+  position: relative;
+}
+
+.nav-links > a:not(.bag-link)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.3em;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-links > a:not(.bag-link):hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.bag-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  margin-left: calc(24 * var(--u));
+  padding: 0.55em 0.95em;
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, white 55%, transparent);
+  backdrop-filter: blur(10px);
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.bag-link:hover {
+  border-color: var(--ink);
+}
+
+.bag-link .icon {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.bag-count {
+  position: relative;
+  display: inline-grid;
+  min-width: 1.6em;
+  height: 1.6em;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--stage);
+  font-size: 0.82em;
+  font-variant-numeric: tabular-nums;
+}
+
+.site-nav.inv .logo {
+  color: var(--on);
+}
+
+/* --------------------------------------------------------------- cápsula */
+.pill {
+  position: absolute;
+  z-index: 2;
+  background:
+    linear-gradient(165deg, rgb(255 255 255 / 0.16), transparent 42%),
+    var(--cobalt);
+  color: var(--on);
+  cursor: pointer;
+  box-shadow:
+    0 calc(50 * var(--u)) calc(90 * var(--u)) calc(-40 * var(--u))
+      color-mix(in srgb, var(--cobalt) 75%, black),
+    inset 0 1px 0 rgb(255 255 255 / 0.18);
+  transition:
+    background-color var(--theme-time),
+    box-shadow var(--theme-time);
+}
+
+.pill.is-locked {
+  pointer-events: none;
+}
+
+.pill[aria-expanded="true"] {
+  cursor: default;
+  box-shadow: none;
+}
+
+.pill-copy,
+.open-copy {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  color: var(--on);
+}
+
+.model-label,
+.watermark,
+.price {
+  position: absolute;
+  margin: 0;
+}
+
+.pill-copy .model-label {
+  text-align: center;
+  font-size: calc(18 * var(--u));
+  font-weight: 500;
+}
+
+.watermark {
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+}
+
+.pill-copy .watermark {
+  font-size: calc(120 * var(--u));
+  color: var(--cobalt-hi);
+  transition: color var(--theme-time);
+}
+
+.price {
+  display: grid;
+  white-space: nowrap;
+}
+
+.price-label {
+  color: color-mix(in srgb, var(--on) 62%, transparent);
+}
+
+.price-value {
+  font-weight: 400;
+  letter-spacing: 0.005em;
+}
+
+.pill-copy .price {
+  gap: calc(3 * var(--u));
+  font-size: max(11px, 13 * var(--u));
+}
+
+.pill-copy .price-value {
+  font-size: calc(22 * var(--u));
+}
+
+/* ----------------------------------------------------------------- bikes */
+.bike-row {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.bike {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  aspect-ratio: 986 / 666;
+  isolation: isolate;
+  pointer-events: none;
+  will-change: transform, width, opacity;
+}
+
+/* Sombra de contato no chão. */
+.bike::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -3%;
+  z-index: -1;
+  height: 9%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(14 20 38 / 0.22), transparent);
+  transition: transform 1.2s ease, opacity 1.2s ease;
+}
+
+.bike-float {
+  width: 100%;
+  height: 100%;
+}
+
+.bike img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  -webkit-user-drag: none;
+}
+
+/* A bike em destaque "respira" levemente. */
+.bike.is-active .bike-float {
+  animation: bike-float 5.5s ease-in-out infinite;
+}
+
+.bike.is-active::after {
+  animation: bike-shadow 5.5s ease-in-out infinite;
+}
+
+@keyframes bike-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.6%);
+  }
+}
+
+@keyframes bike-shadow {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scaleX(0.92);
+    opacity: 0.75;
+  }
+}
+
+.flying-bike {
+  position: fixed;
+  z-index: 9;
+  transform-origin: center;
+}
+
+.flying-bike::after {
+  display: none;
+}
+
+/* ---------------------------------------------------------- botão "+" */
+.add {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: white;
+  background: var(--plus);
+  z-index: 5;
+  box-shadow: 0 calc(10 * var(--u)) calc(24 * var(--u)) calc(-8 * var(--u))
+    color-mix(in srgb, var(--plus) 70%, black);
+  transition: background-color var(--theme-time);
+}
+
+.add .icon {
+  width: 42%;
+  height: 42%;
+}
+
+.add:focus-visible {
+  outline-color: var(--on);
+}
+
+/* ------------------------------------------------------- título gigante */
+.lineup-title {
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--frame-x) + 68 * var(--u));
+  top: calc(var(--frame-y) + (745 - 0.2 * 137) * var(--u));
+  display: flex;
+  align-items: baseline;
+  gap: 0.18em;
+  margin: 0;
+  padding: 0.08em 0.1em 0.18em 0;
+  font-size: calc(137 * var(--u));
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.model-word-slot {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.04em 0.12em 0.16em 0;
+  margin: -0.04em -0.12em -0.16em 0;
+}
+
+.model-word,
+.configure-title em {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-style: italic;
+  font-optical-sizing: none;
+}
+
+.model-word {
+  display: inline-block;
+  font-size: 1.13em;
+  letter-spacing: -0.02em;
+}
+
+/* ------------------------------------------------------------ controles */
+.lineup-controls {
+  position: absolute;
+  right: calc(var(--frame-x) + 71 * var(--u));
+  top: calc(var(--frame-y) + 800 * var(--u));
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: calc(22 * var(--u));
+  opacity: 0;
+}
+
+.counter {
+  font-size: max(11px, 14 * var(--u));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.counter-total {
+  opacity: 0.55;
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+}
+
+.dot {
+  position: relative;
+  width: max(7px, 8 * var(--u));
+  height: max(7px, 8 * var(--u));
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+  transition: background-color 0.2s, width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dot[aria-current="true"] {
+  width: max(22px, 26 * var(--u));
+}
+
+.dot:hover {
+  background: color-mix(in srgb, var(--ink) 35%, transparent);
+}
+
+.dot-active {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: background-color var(--theme-time);
+}
+
+.arrows {
+  display: flex;
+  gap: calc(14 * var(--u));
+}
+
+.arrow,
+.round-button {
+  display: grid;
+  width: calc(34 * var(--u));
+  height: calc(34 * var(--u));
+  min-width: 34px;
+  min-height: 34px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: transparent;
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.arrow .icon,
+.round-button .icon {
+  width: 46%;
+  height: 46%;
+}
+
+.arrow:hover,
+.round-button:hover {
+  background: var(--ink);
+  color: var(--stage);
+}
+
+/* -------------------------------------------------------- painel aberto */
+.open-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.open-copy .model-label {
+  left: calc(var(--frame-x) + 70 * var(--u));
+  top: calc(var(--frame-y) + 122 * var(--u));
+  font-size: calc(50 * var(--u));
+  font-weight: 300;
+  line-height: 1;
+}
+
+.open-copy .watermark {
+  left: calc(var(--frame-x) + 70 * var(--u));
+  top: calc(var(--frame-y) + 212 * var(--u));
+  color: color-mix(in srgb, var(--on) 9%, transparent);
+  font-size: calc(326 * var(--u));
+}
+
+.open-copy .price {
+  left: calc(var(--frame-x) + 70 * var(--u));
+  top: calc(var(--frame-y) + 789 * var(--u));
+  gap: calc(5 * var(--u));
+  font-size: calc(20 * var(--u));
+  line-height: 1.2;
+}
+
+.open-copy .price-value {
+  font-size: calc(38 * var(--u));
+}
+
+.open-copy .add {
+  left: calc(var(--frame-x) + 275 * var(--u));
+  top: calc(var(--frame-y) + 803 * var(--u));
+  width: calc(66 * var(--u));
+  height: calc(66 * var(--u));
+  pointer-events: auto;
+}
+
+#configuration {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.back,
+.configure-title,
+.tabs,
+.options {
+  position: absolute;
+}
+
+.back,
+.tabs,
+.options {
+  pointer-events: auto;
+}
+
+.back {
+  left: calc(var(--frame-x) + 790 * var(--u));
+  top: calc(var(--frame-y) + 135 * var(--u));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(7 * var(--u));
+  width: calc(100 * var(--u));
+  height: calc(42 * var(--u));
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  background: transparent;
+  font-size: max(11px, 14 * var(--u));
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.back .icon {
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+}
+
+.back:hover {
+  background: var(--accent);
+  color: white;
+}
+
+.configure-title {
+  left: calc(var(--frame-x) + 786 * var(--u));
+  top: calc(var(--frame-y) + 196 * var(--u));
+  margin: 0;
+  font-size: calc(76 * var(--u));
+  font-weight: 700;
+  letter-spacing: -0.012em;
+  line-height: 0.98;
+}
+
+.configure-title em {
+  display: block;
+  font-size: 1.2em;
+  letter-spacing: -0.025em;
+}
+
+.tabs {
+  top: calc(var(--frame-y) + 402 * var(--u));
+  left: calc(var(--frame-x) + 790 * var(--u));
+  display: flex;
+  gap: calc(20 * var(--u));
+}
+
+.tab,
+.option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid #dfe3ec;
+  border-radius: calc(14 * var(--u));
+  background: white;
+  transition:
+    color 0.25s,
+    border-color 0.2s,
+    background-color 0.2s,
+    box-shadow 0.3s;
+}
+
+.tab {
+  width: calc(98 * var(--u));
+  height: calc(85 * var(--u));
+  overflow: hidden;
+}
+
+.tab .icon {
+  position: relative;
+  z-index: 1;
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+  stroke-width: 1.5;
+}
+
+.tab-indicator {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.tab[aria-selected="true"] {
+  border-color: var(--accent);
+  color: white;
+}
+
+.tab[aria-selected="true"]:focus-visible {
+  outline-color: var(--accent);
+}
+
+.tab:hover,
+.option:hover {
+  border-color: var(--accent);
+}
+
+.options {
+  left: calc(var(--frame-x) + 789 * var(--u));
+  top: calc(var(--frame-y) + 532 * var(--u));
+}
+
+.options h3 {
+  height: calc(45 * var(--u));
+  margin: 0 0 0 var(--u);
+  font-size: calc(20 * var(--u));
+  line-height: 1.1;
+}
+
+.option-grid {
+  display: flex;
+  gap: calc(17 * var(--u));
+}
+
+.option {
+  grid-template-rows: 1fr auto;
+  width: calc(133 * var(--u));
+  height: calc(147 * var(--u));
+  padding: calc(4 * var(--u)) calc(6 * var(--u)) calc(14 * var(--u));
+  border-color: #e4e7ee;
+  font-size: max(10px, 13.5 * var(--u));
+  line-height: 1.1;
+  text-align: center;
+}
+
+.option:hover {
+  box-shadow: 0 calc(14 * var(--u)) calc(28 * var(--u)) calc(-16 * var(--u)) rgb(14 20 38 / 0.35);
+}
+
+.option[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--tint);
+}
+
+.option-check {
+  position: absolute;
+  top: calc(8 * var(--u));
+  right: calc(8 * var(--u));
+  display: grid;
+  width: max(16px, 20 * var(--u));
+  height: max(16px, 20 * var(--u));
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+}
+
+.option-check .icon {
+  width: 70%;
+  height: 70%;
+  stroke-width: 2.4;
+}
+
+.option-image {
+  display: grid;
+  width: calc(92 * var(--u));
+  aspect-ratio: 1;
+  place-items: center;
+}
+
+.option-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.swatch {
+  width: calc(64 * var(--u));
+  aspect-ratio: 1;
+  border: 1px solid rgb(14 20 38 / 0.08);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.45), transparent 45%),
+    var(--swatch);
+  box-shadow: inset 0 -6px 12px rgb(0 0 0 / 0.08);
+}
+
+/* ---------------------------------------------------------------- aviso */
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: max(20px, 34 * var(--u));
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.85em 1.3em;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--stage);
+  font-size: max(12px, 14 * var(--u));
+  white-space: nowrap;
+  box-shadow: 0 18px 40px -18px rgb(14 20 38 / 0.6);
+  pointer-events: none;
+}
+
+/* ------------------------------------------------- gaveta e diálogo */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+}
+
+.overlay-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(14 20 38 / 0.38);
+  backdrop-filter: blur(3px);
+}
+
+.overlay-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--stage);
+  color: var(--ink);
+  box-shadow: 0 30px 80px -30px rgb(14 20 38 / 0.55);
+}
+
+.overlay-drawer {
+  justify-content: flex-end;
+}
+
+.overlay-drawer .overlay-panel {
+  width: min(420px, 100vw);
+  height: 100%;
+  padding: 28px;
+  border-radius: 28px 0 0 28px;
+}
+
+.overlay-dialog {
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.overlay-dialog .overlay-panel {
+  width: min(420px, 100%);
+  padding: 28px;
+  border-radius: 24px;
+}
+
+.overlay-dialog h2 {
+  margin: 0 0 14px;
+  font-size: 30px;
+  letter-spacing: -0.02em;
+}
+
+.overlay-dialog p {
+  margin: 0;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--ink) 75%, transparent);
+}
+
+.dialog-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.drawer-header h2 {
+  margin: 0;
+  font-size: 30px;
+  letter-spacing: -0.02em;
+}
+
+.drawer-count {
+  opacity: 0.45;
+  font-weight: 400;
+}
+
+.drawer-empty {
+  margin: 24px 0;
+  color: color-mix(in srgb, var(--ink) 65%, transparent);
+}
+
+.drawer-list {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.drawer-item {
+  display: grid;
+  grid-template-columns: 82px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  border: 1px solid #e1e5ee;
+  border-radius: 18px;
+  background: white;
+}
+
+.drawer-thumb {
+  display: grid;
+  height: 62px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--item-tint);
+}
+
+.drawer-thumb img {
+  width: 92%;
+  height: 92%;
+  object-fit: contain;
+}
+
+.drawer-info {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.drawer-info small {
+  overflow: hidden;
+  color: #5a6275;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drawer-side {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+
+.drawer-price {
+  font-variant-numeric: tabular-nums;
+}
+
+.drawer-remove {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #8a91a3;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.drawer-remove:hover {
+  color: var(--ink);
+}
+
+.drawer-footer {
+  display: grid;
+  gap: 14px;
+  padding-top: 18px;
+  margin-top: 18px;
+  border-top: 1px solid #dfe3ec;
+}
+
+.drawer-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 15px;
+}
+
+.drawer-total strong {
+  font-size: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.drawer-checkout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 52px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: white !important;
+  font-weight: 600;
+  transition: filter 0.2s, transform 0.2s;
+}
+
+.drawer-checkout:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.drawer-checkout .icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* ------------------------------------------------------------- celular */
+.stage[data-mobile="true"] .logo {
+  left: calc(var(--frame-x) + 24 * var(--u));
+  top: calc(26 * var(--u));
+  font-size: max(15px, 21 * var(--u));
+}
+
+.stage[data-mobile="true"] .nav-links {
+  right: calc(var(--frame-x) + 24 * var(--u));
+  top: calc(22 * var(--u));
+  gap: calc(18 * var(--u));
+  font-size: max(13px, 14 * var(--u));
+}
+
+.stage[data-mobile="true"] .site-nav.inv .nav-links {
+  color: var(--on);
+}
+
+.stage[data-mobile="true"] .site-nav.inv .bag-link {
+  color: var(--on);
+  border-color: color-mix(in srgb, var(--on) 35%, transparent);
+  background: color-mix(in srgb, var(--on) 12%, transparent);
+}
+
+.stage[data-mobile="true"] .nav-extra {
+  display: none;
+}
+
+.stage[data-mobile="true"] .bag-link {
+  margin-left: 0;
+}
+
+.stage[data-mobile="true"] .pill-copy .model-label {
+  font-size: calc(15 * var(--u));
+}
+
+.stage[data-mobile="true"] .pill-copy .watermark {
+  font-size: calc(70 * var(--u));
+}
+
+.stage[data-mobile="true"] .pill-copy .price {
+  gap: calc(4 * var(--u));
+  font-size: max(10px, 11 * var(--u));
+}
+
+.stage[data-mobile="true"] .pill-copy .price-value {
+  font-size: calc(17 * var(--u));
+}
+
+.stage[data-mobile="true"] .lineup-title {
+  left: calc(var(--frame-x) + 22 * var(--u));
+  top: calc((560 - 0.2 * 76) * var(--u));
+  font-size: calc(76 * var(--u));
+}
+
+.stage[data-mobile="true"] .lineup-controls {
+  top: calc(760 * var(--u));
+  left: calc(var(--frame-x) + 22 * var(--u));
+  right: calc(var(--frame-x) + 22 * var(--u));
+  justify-content: space-between;
+}
+
+.stage[data-mobile="true"] .arrows {
+  gap: calc(10 * var(--u));
+}
+
+.stage[data-mobile="true"] .arrow {
+  width: calc(44 * var(--u));
+  height: calc(44 * var(--u));
+}
+
+.stage[data-mobile="true"] .open-copy .model-label {
+  left: calc(var(--frame-x) + 22 * var(--u));
+  top: calc(84 * var(--u));
+  font-size: calc(30 * var(--u));
+}
+
+.stage[data-mobile="true"] .open-copy .watermark {
+  left: calc(var(--frame-x) + 18 * var(--u));
+  top: calc(130 * var(--u));
+  font-size: calc(200 * var(--u));
+}
+
+.stage[data-mobile="true"] .open-copy .price {
+  left: auto;
+  right: calc(var(--frame-x) + 76 * var(--u));
+  top: calc(78 * var(--u));
+  justify-items: end;
+  font-size: max(10px, 12 * var(--u));
+}
+
+.stage[data-mobile="true"] .open-copy .price-value {
+  font-size: calc(22 * var(--u));
+}
+
+.stage[data-mobile="true"] .open-copy .add {
+  left: auto;
+  right: calc(var(--frame-x) + 22 * var(--u));
+  top: calc(82 * var(--u));
+  width: calc(44 * var(--u));
+  height: calc(44 * var(--u));
+}
+
+.stage[data-mobile="true"] :is(.back, .configure-title, .tabs, .options) {
+  left: calc(var(--frame-x) + 22 * var(--u));
+}
+
+.stage[data-mobile="true"] .back {
+  top: calc(412 * var(--u));
+  width: calc(86 * var(--u));
+  height: calc(36 * var(--u));
+}
+
+.stage[data-mobile="true"] .configure-title {
+  top: calc(462 * var(--u));
+  font-size: calc(40 * var(--u));
+}
+
+.stage[data-mobile="true"] .tabs {
+  top: calc(582 * var(--u));
+}
+
+.stage[data-mobile="true"] :is(.tabs, .option-grid) {
+  gap: calc(10 * var(--u));
+}
+
+.stage[data-mobile="true"] :is(.tab, .option) {
+  width: calc(79 * var(--u));
+  border-radius: calc(12 * var(--u));
+}
+
+.stage[data-mobile="true"] .tab {
+  height: calc(62 * var(--u));
+}
+
+.stage[data-mobile="true"] .tab .icon {
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+}
+
+.stage[data-mobile="true"] .options {
+  top: calc(660 * var(--u));
+}
+
+.stage[data-mobile="true"] .options h3 {
+  height: calc(30 * var(--u));
+  font-size: calc(16 * var(--u));
+}
+
+.stage[data-mobile="true"] .option {
+  height: calc(104 * var(--u));
+  padding-bottom: calc(9 * var(--u));
+}
+
+.stage[data-mobile="true"] .option-image {
+  width: calc(57 * var(--u));
+}
+
+.stage[data-mobile="true"] .swatch {
+  width: calc(43 * var(--u));
+}
+
+.stage[data-mobile="true"] .dots {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .overlay-drawer .overlay-panel {
+    border-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loja *,
+  .loja *::before,
+  .loja *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

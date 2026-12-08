@@ -1,0 +1,952 @@
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
+import {
+  AnimatePresence,
+  animate,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  type MotionValue,
+} from "motion/react";
+import type { StoreConfig } from "./types.ts";
+import { measureStage, BIKE_ASPECT, type StageLayout } from "./engine/layout.ts";
+import {
+  chromeEntrance,
+  clamp,
+  in2,
+  inOut3,
+  lerp,
+  linear,
+  out3,
+  out4,
+  wrap,
+} from "./engine/math.ts";
+import { useBag } from "./hooks/useBag.ts";
+import { loadStoreFonts, useStoreHead } from "./hooks/useStoreHead.ts";
+import { Configurator, openItemVariants } from "./components/Configurator.tsx";
+import { BagDrawer } from "./components/BagDrawer.tsx";
+import { Overlay } from "./components/Overlay.tsx";
+import { IconBag, IconClose, IconLeft, IconPlus, IconRight } from "./components/Icons.tsx";
+import "./store.css";
+
+type Phase = "lineup" | "opening" | "open" | "closing";
+type Easing = (t: number) => number;
+
+interface Gesture {
+  id: number;
+  x: number;
+  y: number;
+  start: number;
+  lastX: number;
+  lastTime: number;
+  velocity: number;
+  dragging: boolean;
+  fade?: Promise<void>;
+}
+
+/** Estado que precisa ser lido dentro de animações e eventos sem re-render. */
+function useStateRef<T>(initial: T) {
+  const [state, setState] = useState(initial);
+  const ref = useRef(initial);
+  const set = useCallback((value: T) => {
+    ref.current = value;
+    setState(value);
+  }, []);
+  return [state, set, ref] as const;
+}
+
+function preloadImage(src: string) {
+  const image = new Image();
+  image.src = src;
+  return image.decode().catch(() => undefined);
+}
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+interface BikeStoreProps {
+  config: StoreConfig;
+  slug: string;
+}
+
+export function BikeStore({ config, slug }: BikeStoreProps) {
+  const { models, parts, copy, lineName } = config;
+  const count = models.length;
+  const reduced = useReducedMotion() ?? false;
+  const reducedRef = useRef(reduced);
+  reducedRef.current = reduced;
+
+  useStoreHead(config);
+
+  const money = useMemo(
+    () =>
+      new Intl.NumberFormat(config.locale, {
+        style: "currency",
+        currency: config.currency,
+        maximumFractionDigits: 0,
+      }),
+    [config.locale, config.currency],
+  );
+
+  // ---------------------------------------------------------------- estado
+  const [layout, setLayout] = useState<StageLayout>(() =>
+    measureStage(window.innerWidth, window.innerHeight),
+  );
+  const layoutRef = useRef(layout);
+  layoutRef.current = layout;
+
+  const initialIndex = Math.min(1, count - 1);
+  const [activeIndex, setActiveIndex, activeRef] = useStateRef(initialIndex);
+  const [phase, setPhase, phaseRef] = useStateRef<Phase>("lineup");
+  const [introDone, setIntroDone, introDoneRef] = useStateRef(false);
+  const [switching, setSwitching, switchingRef] = useStateRef(false);
+  const [dragging, setDragging] = useState(false);
+  const [configReady, setConfigReady] = useState(false);
+  const [activePart, setActivePart] = useState(0);
+  const [selections, setSelections, selectionsRef] = useStateRef<number[]>(parts.map(() => 0));
+  const [bagOpen, setBagOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
+  const [status, setStatus] = useState("");
+  const bag = useBag(slug);
+
+  const dialogOpenRef = useRef(false);
+  dialogOpenRef.current = bagOpen || aboutOpen;
+
+  const gestureRef = useRef<Gesture | null>(null);
+  const queuedDirection = useRef(0);
+  const queuedOpen = useRef(false);
+  const transitionRef = useRef(0);
+  const lastInput = useRef(performance.now());
+  const suppressClickUntil = useRef(0);
+  const wheelState = useRef({ lastTime: -Infinity, lastStep: -Infinity, average: 0 });
+
+  // ---------------------------------------------------- valores animados
+  const position = useMotionValue(initialIndex);
+  const intro = useMotionValue(reduced ? 1 : 0);
+  const panelOpacity = useMotionValue(1);
+  const openProgress = useMotionValue(0);
+  const settle = useMotionValue(1);
+
+  // ------------------------------------------------------------- elementos
+  const stageRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const pillRef = useRef<HTMLDivElement>(null);
+  const pillCopyRef = useRef<HTMLDivElement>(null);
+  const closedAddRef = useRef<HTMLButtonElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const controlsRef = useRef<HTMLDivElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
+  const bagLinkRef = useRef<HTMLAnchorElement>(null);
+  const backRef = useRef<HTMLButtonElement>(null);
+  const bikeRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  const run = useCallback(
+    (value: MotionValue<number>, to: number, duration: number, ease: Easing) => {
+      if (reducedRef.current || !duration) {
+        value.jump(to);
+        return Promise.resolve();
+      }
+      return new Promise<void>((resolve) => {
+        animate(value, to, { duration, ease, onComplete: resolve, onStop: resolve });
+      });
+    },
+    [],
+  );
+
+  // --------------------------------------------------------------- desenho
+  /** Posiciona cápsula, bikes e "chrome" a partir dos valores animados. */
+  const draw = useCallback(() => {
+    const L = layoutRef.current;
+    const pill = pillRef.current;
+    const pillCopy = pillCopyRef.current;
+    const closedAdd = closedAddRef.current;
+    const heading = headingRef.current;
+    const controls = controlsRef.current;
+    const nav = navRef.current;
+    if (!pill || !pillCopy || !closedAdd || !heading || !controls || !nav) return;
+
+    const open = openProgress.get();
+    const introValue = intro.get();
+    const openEase = in2(open);
+    const overshoot = openEase * (1 - settle.get()) * 0.09 * L.panel.w;
+    const pillIntro = out4(clamp((introValue - 0.2) / 0.8));
+    const lift = (1 - pillIntro) * 40 * L.unit;
+    const radius = L.pill.w / 2;
+    const radii = L.mobile ? [0, 0, L.panel.r, L.panel.r] : [0, L.panel.r, L.panel.r, 0];
+    const panelValue = panelOpacity.get();
+    const closedOpacity = panelValue * pillIntro * (1 - clamp(open * 2.2));
+    const lineupOpacity = 1 - clamp(open * 3);
+    const chromeEase = chromeEntrance(clamp((introValue * 1500 - 650) / 700));
+
+    pill.style.left = `${lerp(L.pill.x, 0, openEase)}px`;
+    pill.style.top = `${lerp(L.pill.y + lift, 0, openEase)}px`;
+    pill.style.width = `${lerp(L.pill.w, L.panel.w, openEase) + (L.mobile ? 0 : overshoot)}px`;
+    pill.style.height = `${lerp(L.pill.h, L.panel.h, openEase) + (L.mobile ? overshoot / 2 : 0)}px`;
+    pill.style.borderRadius = radii.map((target) => `${lerp(radius, target, openEase)}px`).join(" ");
+    pill.style.opacity = String(panelValue * pillIntro);
+
+    pillCopy.style.transform = `translate(${L.pill.x}px, ${L.pill.y + lift}px)`;
+    pillCopy.style.opacity = String(closedOpacity);
+    closedAdd.style.translate = `0 ${lift}px`;
+    closedAdd.style.opacity = String(closedOpacity);
+    closedAdd.style.visibility = closedOpacity <= 0.001 ? "hidden" : "";
+
+    heading.style.opacity = String(out3(clamp((introValue - 0.45) / 0.55)) * lineupOpacity);
+    controls.style.opacity = String(chromeEase * lineupOpacity);
+    nav.style.opacity = String(chromeEase);
+    nav.style.translate = controls.style.translate = `0 ${(1 - chromeEase) * 8}px`;
+    if (glowRef.current) glowRef.current.style.opacity = String(pillIntro * (1 - open * 0.6));
+
+    // Fileira de bikes
+    const current = activeRef.current;
+    const bikeOpen = inOut3(open);
+    const pos = position.get();
+    bikeRefs.current.forEach((bike, index) => {
+      if (!bike) return;
+      const offset = wrap(index - pos + count / 2, count) - count / 2;
+      const distance = Math.abs(offset);
+      const spread = distance <= 1 ? L.firstStep * distance : L.firstStep + L.nextStep * (distance - 1);
+      const blend = Math.min(1, distance);
+      const isCurrent = index === current;
+      const appear = out4(clamp(introValue * 1.6 - ((offset + count / 2) / count) * 0.6));
+      let width = lerp(L.centerWidth, L.sideWidth, blend);
+      let center = L.vw / 2 + Math.sign(offset) * spread + (1 - appear) * 90 * L.unit;
+      let bottom = lerp(L.centerBottom, L.sideBottom, blend);
+
+      if (isCurrent) {
+        width = lerp(width, L.openBike.w, bikeOpen);
+        center = lerp(center, L.openBike.x, bikeOpen);
+        bottom = lerp(bottom, L.openBike.bottom, bikeOpen);
+      }
+
+      const edgeOpacity = 1 - clamp((distance - 2) * 2);
+      bike.style.width = `${width}px`;
+      bike.style.transform = `translate3d(${center - width / 2}px, ${bottom - width / BIKE_ASPECT}px, 0)`;
+      bike.style.zIndex = isCurrent ? "4" : "2";
+      bike.style.opacity = String(appear * edgeOpacity * (isCurrent ? 1 : 1 - clamp(open * 2.2)));
+      bike.classList.toggle("is-active", isCurrent && distance < 0.5);
+    });
+  }, [activeRef, count, intro, openProgress, panelOpacity, position, settle]);
+
+  useEffect(() => {
+    let frame = 0;
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(() => {
+        frame = 0;
+        draw();
+      });
+    };
+    const stops = [position, intro, panelOpacity, openProgress, settle].map((value) =>
+      value.on("change", schedule),
+    );
+    return () => {
+      stops.forEach((stop) => stop());
+      cancelAnimationFrame(frame);
+    };
+  }, [draw, intro, openProgress, panelOpacity, position, settle]);
+
+  // Redesenha após cada render (troca de layout, de modelo, de fase…).
+  useLayoutEffect(() => draw());
+
+  useEffect(() => {
+    const onResize = () => setLayout(measureStage(window.innerWidth, window.innerHeight));
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  // ------------------------------------------------------------ navegação
+  const updateModel = useCallback(
+    (index: number) => {
+      setActiveIndex(index);
+      setSelections(parts.map(() => 0));
+    },
+    [parts, setActiveIndex, setSelections],
+  );
+
+  const moveTo = useCallback(
+    async (target: number, duration: number, ease: Easing) => {
+      const index = wrap(Math.round(target), count);
+      if (index !== activeRef.current) updateModel(index);
+      await run(position, target, duration, ease);
+      position.jump(index);
+    },
+    [activeRef, count, position, run, updateModel],
+  );
+
+  const actions = useRef({
+    switchBike: async (_delta: number) => {},
+    openConfiguration: async () => {},
+    closeConfiguration: async () => {},
+    finishSwitch: () => {},
+  });
+
+  actions.current.finishSwitch = () => {
+    setSwitching(false);
+    lastInput.current = performance.now();
+    if (queuedOpen.current) {
+      queuedOpen.current = false;
+      queuedDirection.current = 0;
+      actions.current.openConfiguration();
+    } else if (queuedDirection.current) {
+      const next = queuedDirection.current;
+      queuedDirection.current = 0;
+      actions.current.switchBike(next);
+    }
+  };
+
+  actions.current.switchBike = async (delta: number) => {
+    if (!delta || !introDoneRef.current || phaseRef.current !== "lineup" || dialogOpenRef.current) return;
+    if (switchingRef.current || gestureRef.current?.dragging) {
+      queuedDirection.current = delta;
+      return;
+    }
+    gestureRef.current = null;
+    setSwitching(true);
+    await run(panelOpacity, 0, 0.3, linear);
+    await moveTo(activeRef.current + delta, Math.min(1.4, 0.75 + 0.25 * Math.abs(delta)), inOut3);
+    await run(panelOpacity, 1, 0.3, linear);
+    actions.current.finishSwitch();
+  };
+
+  actions.current.openConfiguration = async () => {
+    if (phaseRef.current !== "lineup" || !introDoneRef.current || gestureRef.current?.dragging) return;
+    if (switchingRef.current) {
+      queuedOpen.current = true;
+      return;
+    }
+    const id = ++transitionRef.current;
+    settle.jump(reducedRef.current ? 1 : 0);
+    setConfigReady(false);
+    setPhase("opening");
+    await run(openProgress, 1, 0.6, linear);
+    if (transitionRef.current !== id) return;
+    await run(settle, 1, 0.7, out3);
+    if (transitionRef.current !== id) return;
+    setPhase("open");
+  };
+
+  actions.current.closeConfiguration = async () => {
+    if (phaseRef.current === "lineup" || phaseRef.current === "closing") return;
+    const id = ++transitionRef.current;
+    settle.jump(1);
+    setPhase("closing");
+    await run(openProgress, 0, 0.85, out3);
+    if (transitionRef.current !== id) return;
+    setPhase("lineup");
+    lastInput.current = performance.now();
+    requestAnimationFrame(() => pillRef.current?.focus({ preventScroll: true }));
+  };
+
+  // Libera o configurador (e foca o "Voltar") pouco depois de abrir.
+  useEffect(() => {
+    if (phase !== "opening") return;
+    const timer = setTimeout(
+      () => {
+        setConfigReady(true);
+        backRef.current?.focus({ preventScroll: true });
+      },
+      reduced ? 0 : 380,
+    );
+    return () => clearTimeout(timer);
+  }, [phase, reduced]);
+
+  // --------------------------------------------------------------- sacola
+  const bounceBag = () => {
+    if (reducedRef.current) return;
+    bagLinkRef.current?.animate(
+      [
+        { transform: "scale(1)" },
+        { transform: "scale(.8, 1.15)" },
+        { transform: "scale(1.15, .9)" },
+        { transform: "scale(1)" },
+      ],
+      { duration: 420, easing: "cubic-bezier(.3, .7, .4, 1)" },
+    );
+  };
+
+  const addToBag = async () => {
+    const index = activeRef.current;
+    const model = models[index];
+    const choices = parts.map((part, i) => part.choices[selectionsRef.current[i]]?.name ?? "");
+    const record = () => {
+      bag.add(model.id, choices);
+      const text = copy.added.replace("{model}", `${lineName} ${model.name}`);
+      setStatus(text);
+      setToast({ id: Date.now(), text });
+      bounceBag();
+    };
+
+    const source = bikeRefs.current[index];
+    const target = bagLinkRef.current;
+    const stage = stageRef.current;
+    if (reducedRef.current || !source || !target || !stage) {
+      record();
+      return;
+    }
+
+    const from = source.getBoundingClientRect();
+    const to = target.getBoundingClientRect();
+    const flight = document.createElement("div");
+    flight.className = "bike flying-bike";
+    flight.innerHTML = `<img src="${model.image}" alt="" />`;
+    flight.style.width = `${from.width}px`;
+    flight.style.transform = `translate3d(${from.x}px, ${from.y}px, 0)`;
+    stage.append(flight);
+
+    const unit = layoutRef.current.unit;
+    await new Promise<void>((resolve) => {
+      animate(0, 1, {
+        duration: 0.85,
+        ease: inOut3,
+        onUpdate: (progress) => {
+          const x = lerp(from.x, to.x + (to.width - from.width) / 2, progress);
+          const y =
+            lerp(from.y, to.y + (to.height - from.height) / 2, progress) -
+            Math.sin(Math.PI * progress) * 120 * unit;
+          flight.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${lerp(1, 0.06, in2(progress))}) rotate(${-12 * progress}deg)`;
+          flight.style.opacity = String(1 - clamp((progress - 0.85) / 0.15));
+        },
+        onComplete: resolve,
+        onStop: resolve,
+      });
+    });
+    flight.remove();
+    record();
+  };
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 2400);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  // ---------------------------------------------------- entrada da página
+  useEffect(() => {
+    let cancelled = false;
+    const fonts = loadStoreFonts(config);
+    const images = Promise.all(models.map(({ image }) => preloadImage(image)));
+
+    (async () => {
+      const ready = await Promise.race([
+        Promise.allSettled([images, fonts.ready]).then(() => true),
+        wait(4000).then(() => false),
+      ]);
+      if (cancelled) return;
+      if (ready && !reducedRef.current) await run(intro, 1, 1.5, linear);
+      if (cancelled) return;
+      intro.jump(1);
+      setIntroDone(true);
+      lastInput.current = performance.now();
+    })();
+
+    return () => {
+      cancelled = true;
+      fonts.cleanup();
+    };
+  }, [config, intro, models, run, setIntroDone]);
+
+  // ---------------------------------------- roda do mouse, arraste, teclado
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    const onWheel = (event: WheelEvent) => {
+      lastInput.current = performance.now();
+      if (event.ctrlKey || phaseRef.current !== "lineup" || !introDoneRef.current || dialogOpenRef.current) return;
+      event.preventDefault();
+      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+      const magnitude = Math.abs(delta) * [1, 16, layoutRef.current.vh][event.deltaMode];
+      const now = lastInput.current;
+      const state = wheelState.current;
+      const quiet = now - state.lastTime > 220;
+      const canRearm = !switchingRef.current || (now - state.lastStep >= 350 && !queuedDirection.current);
+      const fresh = magnitude >= 60 || magnitude > 1.6 * state.average + 3;
+      state.average = quiet ? magnitude : 0.6 * state.average + 0.4 * magnitude;
+      state.lastTime = now;
+      if (magnitude > 2 && (quiet || (canRearm && fresh))) {
+        state.lastStep = now;
+        actions.current.switchBike(Math.sign(delta));
+      }
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+      lastInput.current = performance.now();
+      if (
+        !event.isPrimary ||
+        event.button !== 0 ||
+        phaseRef.current !== "lineup" ||
+        switchingRef.current ||
+        !introDoneRef.current ||
+        (event.target as Element).closest("a, button")
+      )
+        return;
+      gestureRef.current = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        start: activeRef.current,
+        lastX: event.clientX,
+        lastTime: lastInput.current,
+        velocity: 0,
+        dragging: false,
+      };
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      const gesture = gestureRef.current;
+      if (gesture?.id !== event.pointerId) return;
+      const dx = event.clientX - gesture.x;
+      if (!gesture.dragging) {
+        if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(event.clientY - gesture.y)) return;
+        gesture.dragging = true;
+        setDragging(true);
+        stage.setPointerCapture(event.pointerId);
+        gesture.fade = run(panelOpacity, 0, 0.2, linear);
+      }
+      const now = performance.now();
+      gesture.velocity = (event.clientX - gesture.lastX) / Math.max(1, now - gesture.lastTime);
+      gesture.lastX = event.clientX;
+      gesture.lastTime = now;
+      position.set(gesture.start - dx / layoutRef.current.firstStep);
+    };
+
+    const endGesture = async (event: PointerEvent) => {
+      const drag = gestureRef.current;
+      if (drag?.id !== event.pointerId) return;
+      gestureRef.current = null;
+      if (!drag.dragging) return;
+      setDragging(false);
+      const now = performance.now();
+      suppressClickUntil.current = now + 350;
+      const velocity = now - drag.lastTime > 80 ? 0 : drag.velocity;
+      const projected = Math.round(position.get() - (velocity * 150) / layoutRef.current.firstStep);
+      const target =
+        event.type === "pointercancel" ? drag.start : clamp(projected, drag.start - 1, drag.start + 1);
+      setSwitching(true);
+      await Promise.all([drag.fade, moveTo(target, 0.65, out3)]);
+      await run(panelOpacity, 1, 0.3, linear);
+      actions.current.finishSwitch();
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      lastInput.current = performance.now();
+      if (dialogOpenRef.current || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === "Escape" && phaseRef.current !== "lineup") {
+        event.preventDefault();
+        actions.current.closeConfiguration();
+      } else if (phaseRef.current === "lineup" && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+        if ((event.target as Element).closest?.('[role="tablist"]')) return;
+        event.preventDefault();
+        actions.current.switchBike(event.key === "ArrowLeft" ? -1 : 1);
+      }
+    };
+
+    const onVisibility = () => {
+      lastInput.current = performance.now();
+    };
+
+    stage.addEventListener("wheel", onWheel, { passive: false });
+    stage.addEventListener("pointerdown", onPointerDown);
+    stage.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", endGesture);
+    window.addEventListener("pointercancel", endGesture);
+    window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      stage.removeEventListener("wheel", onWheel);
+      stage.removeEventListener("pointerdown", onPointerDown);
+      stage.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", endGesture);
+      window.removeEventListener("pointercancel", endGesture);
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [activeRef, introDoneRef, moveTo, panelOpacity, phaseRef, position, run, setSwitching, switchingRef]);
+
+  // ---------------------------------------------------- troca automática
+  useEffect(() => {
+    const autoplay = config.autoplay ?? { enabled: true, idleMs: 1600 };
+    const params = new URLSearchParams(window.location.search);
+    if (!autoplay.enabled || params.has("noauto") || reduced) return;
+    const timer = setInterval(() => {
+      if (
+        introDoneRef.current &&
+        phaseRef.current === "lineup" &&
+        !switchingRef.current &&
+        !gestureRef.current &&
+        !document.hidden &&
+        !dialogOpenRef.current &&
+        performance.now() - lastInput.current >= autoplay.idleMs
+      ) {
+        actions.current.switchBike(1);
+      }
+    }, 50);
+    return () => clearInterval(timer);
+  }, [config.autoplay, introDoneRef, phaseRef, reduced, switchingRef]);
+
+  // ---------------------------------------------------------- render
+  const model = models[activeIndex];
+  const label = `${lineName} ${model.name}`;
+  const mark = lineName.charAt(0).toUpperCase();
+  const price = money.format(model.price);
+  const opened = phase !== "lineup";
+  const locked = phase !== "lineup" || switching || dragging || !introDone;
+  const openState = phase === "closing" ? "leaving" : "shown";
+  const openVariants = (index: number) => openItemVariants("y", 16 * layout.unit, index, reduced);
+
+  const stageStyle = {
+    "--u": `${layout.unit}px`,
+    "--frame-x": `${layout.frameX}px`,
+    "--frame-y": `${layout.frameY}px`,
+    "--stage": config.stage.background,
+    "--ink": config.stage.ink,
+    "--cobalt": model.palette.surface,
+    "--cobalt-hi": model.palette.surfaceHi,
+    "--plus": model.palette.button,
+    "--tint": model.palette.tint,
+    "--on": model.palette.onSurface,
+    "--accent": model.palette.accent,
+    "--font-sans": `"${config.fonts.sans}", "Inter Tight", Arial, sans-serif`,
+    "--font-serif": `"${config.fonts.serif}", Georgia, serif`,
+  } as CSSProperties;
+
+  const closeBag = useCallback(() => setBagOpen(false), []);
+  const closeAbout = useCallback(() => setAboutOpen(false), []);
+
+  return (
+    <div className="loja" style={stageStyle}>
+      <main
+        className="stage"
+        ref={stageRef}
+        aria-label={`${config.name}: ${config.tagline}`}
+        data-mobile={layout.mobile}
+        data-dragging={dragging}
+        inert={bagOpen || aboutOpen}
+      >
+        <div className="stage-glow" ref={glowRef} aria-hidden="true">
+          <AnimatePresence initial={false}>
+            <motion.span
+              key={model.id}
+              className="stage-glow-layer"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduced ? 0 : 1.1, ease: "easeInOut" }}
+            />
+          </AnimatePresence>
+        </div>
+
+        <nav className={`site-nav${opened ? " inv" : ""}`} ref={navRef} aria-label="Navegação da loja" inert={!introDone}>
+          <a
+            className="logo"
+            href="#bikes"
+            onClick={(event) => {
+              event.preventDefault();
+              queuedOpen.current = false;
+              actions.current.closeConfiguration();
+            }}
+          >
+            {config.logo ? <img src={config.logo} alt={config.name} /> : config.name}
+          </a>
+          <div className="nav-links">
+            <a
+              href="#bikes"
+              onClick={(event) => {
+                event.preventDefault();
+                queuedOpen.current = false;
+                actions.current.closeConfiguration();
+              }}
+            >
+              {copy.navBikes}
+            </a>
+            <a
+              href="#configuration"
+              className="nav-extra"
+              onClick={(event) => {
+                event.preventDefault();
+                actions.current.openConfiguration();
+              }}
+            >
+              {copy.navParts}
+            </a>
+            <a
+              href="#sobre"
+              className="nav-extra"
+              aria-haspopup="dialog"
+              onClick={(event) => {
+                event.preventDefault();
+                setAboutOpen(true);
+              }}
+            >
+              {copy.navAbout}
+            </a>
+            <a
+              href="#sacola"
+              className="bag-link"
+              ref={bagLinkRef}
+              aria-haspopup="dialog"
+              onClick={(event) => {
+                event.preventDefault();
+                setBagOpen(true);
+              }}
+            >
+              <IconBag />
+              {copy.bag}
+              <span className="bag-count">
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span
+                    key={bag.items.length}
+                    initial={{ y: "-100%", opacity: 0 }}
+                    animate={{ y: "0%", opacity: 1 }}
+                    exit={{ y: "100%", opacity: 0 }}
+                    transition={{ duration: reduced ? 0 : 0.3 }}
+                  >
+                    {bag.items.length}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
+            </a>
+          </div>
+        </nav>
+
+        <h1 className="lineup-title" ref={headingRef} aria-live="polite" aria-atomic="true">
+          {lineName}{" "}
+          <span className="model-word-slot">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.em
+                key={model.id}
+                className="model-word"
+                initial={{ y: "105%" }}
+                animate={{ y: "0%", transition: { duration: reduced ? 0 : 0.52, ease: out3 } }}
+                exit={{
+                  y: "-105%",
+                  opacity: [1, 1, 0],
+                  transition: { duration: reduced ? 0 : 0.26, ease: "linear", times: [0, 0.8, 1] },
+                }}
+              >
+                {model.name.toLowerCase()}
+              </motion.em>
+            </AnimatePresence>
+          </span>
+        </h1>
+
+        <div
+          className={`pill${locked ? " is-locked" : ""}`}
+          ref={pillRef}
+          role="button"
+          tabIndex={opened ? -1 : 0}
+          aria-label={`Configurar ${label}`}
+          aria-expanded={opened}
+          aria-controls="configuration"
+          aria-describedby="lineup-price"
+          onClick={(event) => {
+            if (!event.detail || performance.now() >= suppressClickUntil.current) {
+              actions.current.openConfiguration();
+            }
+          }}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            if (!event.repeat) actions.current.openConfiguration();
+          }}
+        />
+        <div className="pill-copy" ref={pillCopyRef} aria-hidden="true">
+          <p
+            className="model-label"
+            style={{ left: 0, width: layout.pill.w, top: layout.pillCopy.labelY }}
+          >
+            {label}
+          </p>
+          <span className="watermark" style={{ left: layout.pillCopy.markX, top: layout.pillCopy.markY }}>
+            {mark}
+          </span>
+          <p className="price" id="lineup-price" style={{ left: layout.pillCopy.priceX, top: layout.pillCopy.priceY }}>
+            <span className="price-label">{copy.price}</span>
+            <span className="price-value">{price}</span>
+          </p>
+        </div>
+
+        <div className="bike-row" aria-hidden="true">
+          {models.map((item, index) => (
+            <div
+              key={item.id}
+              className="bike"
+              ref={(element) => {
+                bikeRefs.current[index] = element;
+              }}
+            >
+              <div className="bike-float">
+                <img src={item.image} alt="" draggable={false} />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <motion.button
+          className="add add-closed"
+          ref={closedAddRef}
+          type="button"
+          aria-label={`Adicionar ${label} à sacola`}
+          inert={locked}
+          onClick={addToBag}
+          style={{
+            left: layout.pill.x + layout.pillCopy.addX,
+            top: layout.pill.y + layout.pillCopy.addY,
+            width: layout.pillCopy.addSize,
+            height: layout.pillCopy.addSize,
+          }}
+          whileHover={reduced ? undefined : { scale: 1.1 }}
+          whileTap={reduced ? undefined : { scale: 0.92 }}
+        >
+          <IconPlus />
+        </motion.button>
+
+        <div className="lineup-controls" ref={controlsRef} aria-label="Navegação entre modelos" inert={phase !== "lineup" || !introDone}>
+          <div className="counter">
+            <span>{String(activeIndex + 1).padStart(2, "0")}</span>
+            <span className="counter-total"> / {String(count).padStart(2, "0")}</span>
+          </div>
+          <div className="dots" role="group" aria-label="Escolher modelo">
+            {models.map((item, index) => (
+              <button
+                key={item.id}
+                type="button"
+                className="dot"
+                aria-label={`${lineName} ${item.name}`}
+                aria-current={index === activeIndex}
+                onClick={() => {
+                  const delta = wrap(index - activeIndex + Math.floor(count / 2), count) - Math.floor(count / 2);
+                  actions.current.switchBike(delta);
+                }}
+              >
+                {index === activeIndex && (
+                  <motion.span
+                    className="dot-active"
+                    layoutId="dot-active"
+                    transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }}
+                  />
+                )}
+              </button>
+            ))}
+          </div>
+          <div className="arrows">
+            <motion.button
+              className="arrow"
+              type="button"
+              aria-label="Modelo anterior"
+              onClick={() => actions.current.switchBike(-1)}
+              whileHover={reduced ? undefined : { scale: 1.08 }}
+              whileTap={reduced ? undefined : { scale: 0.92 }}
+            >
+              <IconLeft />
+            </motion.button>
+            <motion.button
+              className="arrow"
+              type="button"
+              aria-label="Próximo modelo"
+              onClick={() => actions.current.switchBike(1)}
+              whileHover={reduced ? undefined : { scale: 1.08 }}
+              whileTap={reduced ? undefined : { scale: 0.92 }}
+            >
+              <IconRight />
+            </motion.button>
+          </div>
+        </div>
+
+        {opened && (
+          <motion.div className="open-layer" initial="hidden" animate={openState}>
+            <div className="open-copy">
+              <motion.p className="model-label" variants={openVariants(0)}>
+                {label}
+              </motion.p>
+              <motion.span className="watermark" aria-hidden="true" variants={openVariants(1)}>
+                {mark}
+              </motion.span>
+              <motion.p className="price" variants={openVariants(4)}>
+                <span className="price-label">{copy.price}</span>
+                <span className="price-value">{price}</span>
+              </motion.p>
+              <motion.button
+                className="add"
+                type="button"
+                aria-label={`Adicionar ${label} à sacola`}
+                inert={phase !== "open"}
+                onClick={addToBag}
+                variants={openVariants(5)}
+                whileHover={reduced ? undefined : { scale: 1.08 }}
+                whileTap={reduced ? undefined : { scale: 0.92 }}
+              >
+                <IconPlus />
+              </motion.button>
+            </div>
+
+            <Configurator
+              config={config}
+              unit={layout.unit}
+              reduced={reduced}
+              activePart={activePart}
+              selections={selections}
+              firstIndex={2}
+              inert={!configReady || phase === "closing"}
+              backRef={backRef}
+              onBack={() => actions.current.closeConfiguration()}
+              onChoosePart={setActivePart}
+              onSelect={(part, choice) => {
+                const next = [...selectionsRef.current];
+                next[part] = choice;
+                setSelections(next);
+              }}
+            />
+          </motion.div>
+        )}
+
+        <AnimatePresence>
+          {toast && (
+            <motion.div
+              key={toast.id}
+              className="toast"
+              aria-hidden="true"
+              initial={{ opacity: 0, y: 16, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8 }}
+              transition={{ duration: reduced ? 0 : 0.3 }}
+            >
+              <IconBag />
+              {toast.text}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <span className="sr-only" role="status">
+          {status}
+        </span>
+      </main>
+
+      <Overlay open={bagOpen} onClose={closeBag} labelledBy="bag-title" variant="drawer" reduced={reduced}>
+        <BagDrawer
+          config={config}
+          items={bag.items}
+          money={money}
+          reduced={reduced}
+          onRemove={bag.remove}
+          onClose={closeBag}
+        />
+      </Overlay>
+
+      <Overlay open={aboutOpen} onClose={closeAbout} labelledBy="about-title" variant="dialog" reduced={reduced}>
+        <button className="round-button dialog-close" type="button" aria-label="Fechar" onClick={closeAbout}>
+          <IconClose />
+        </button>
+        <h2 id="about-title">{copy.aboutTitle}</h2>
+        <p>{copy.aboutText}</p>
+      </Overlay>
+    </div>
+  );
+}
