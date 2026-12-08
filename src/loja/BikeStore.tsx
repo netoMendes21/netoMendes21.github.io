@@ -31,9 +31,10 @@ import {
 import { useBag } from "./hooks/useBag.ts";
 import { loadStoreFonts, useStoreHead } from "./hooks/useStoreHead.ts";
 import { Configurator, openItemVariants } from "./components/Configurator.tsx";
+import { CatalogDetails } from "./components/CatalogDetails.tsx";
 import { BagDrawer } from "./components/BagDrawer.tsx";
 import { Overlay } from "./components/Overlay.tsx";
-import { IconBag, IconClose, IconLeft, IconPlus, IconRight } from "./components/Icons.tsx";
+import { IconBag, IconClose, IconInstagram, IconLeft, IconPlus, IconRight } from "./components/Icons.tsx";
 import "./store.css";
 
 type Phase = "lineup" | "opening" | "open" | "closing";
@@ -76,7 +77,10 @@ interface BikeStoreProps {
 }
 
 export function BikeStore({ config, slug }: BikeStoreProps) {
-  const { models, parts, copy, lineName } = config;
+  const { models, parts, copy, lineName, catalog } = config;
+  const storeSlug = slug.toLowerCase();
+  const isMultBike = storeSlug === "multbike";
+  const storeNameSuffix = config.name.startsWith(`${lineName} `) ? config.name.slice(lineName.length + 1) : "";
   const count = models.length;
   const reduced = useReducedMotion() ?? false;
   const reducedRef = useRef(reduced);
@@ -101,7 +105,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
 
-  const initialIndex = Math.min(1, count - 1);
+  const initialIndex = catalog ? 0 : Math.min(1, count - 1);
   const [activeIndex, setActiveIndex, activeRef] = useStateRef(initialIndex);
   const [phase, setPhase, phaseRef] = useStateRef<Phase>("lineup");
   const [introDone, setIntroDone, introDoneRef] = useStateRef(false);
@@ -344,18 +348,18 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
     requestAnimationFrame(() => pillRef.current?.focus({ preventScroll: true }));
   };
 
-  // Libera o configurador (e foca o "Voltar") pouco depois de abrir.
+  const panelReady = phase === "open" || (phase === "opening" && configReady);
+
+  // Libera o painel enquanto a abertura longa ainda está em andamento.
   useEffect(() => {
-    if (phase !== "opening") return;
-    const timer = setTimeout(
-      () => {
-        setConfigReady(true);
-        backRef.current?.focus({ preventScroll: true });
-      },
-      reduced ? 0 : 380,
-    );
+    if (phase !== "opening" || reduced) return;
+    const timer = setTimeout(() => setConfigReady(true), 380);
     return () => clearTimeout(timer);
   }, [phase, reduced]);
+
+  useEffect(() => {
+    if (panelReady) backRef.current?.focus({ preventScroll: true });
+  }, [panelReady]);
 
   // --------------------------------------------------------------- sacola
   const bounceBag = () => {
@@ -593,9 +597,11 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
 
   // ---------------------------------------------------------- render
   const model = models[activeIndex];
-  const label = `${lineName} ${model.name}`;
+  const catalogModel = "brand" in model ? model : undefined;
+  const titlePrefix = catalogModel?.brand ?? lineName;
+  const label = `${titlePrefix} ${model.name}`;
   const mark = lineName.charAt(0).toUpperCase();
-  const price = money.format(model.price);
+  const price = "price" in model ? money.format(model.price) : "Sob consulta";
   const opened = phase !== "lineup";
   const locked = phase !== "lineup" || switching || dragging || !introDone;
   const openState = phase === "closing" ? "leaving" : "shown";
@@ -619,6 +625,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
 
   const closeBag = useCallback(() => setBagOpen(false), []);
   const closeAbout = useCallback(() => setAboutOpen(false), []);
+  const LineupHeading = isMultBike ? "h2" : "h1";
 
   return (
     <div className="loja" style={stageStyle}>
@@ -626,7 +633,9 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
         className="stage"
         ref={stageRef}
         aria-label={`${config.name}: ${config.tagline}`}
+        data-store={storeSlug}
         data-mobile={layout.mobile}
+        data-catalog={Boolean(catalog)}
         data-dragging={dragging}
         inert={bagOpen || aboutOpen}
       >
@@ -647,14 +656,29 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
           <a
             className="logo"
             href="#bikes"
+            aria-label={isMultBike ? config.name : undefined}
             onClick={(event) => {
               event.preventDefault();
               queuedOpen.current = false;
               actions.current.closeConfiguration();
             }}
           >
-            {config.logo ? <img src={config.logo} alt={config.name} /> : config.name}
+            {config.logo ? (
+              <img
+                className={isMultBike ? "multbike-emblem" : undefined}
+                src={config.logo}
+                alt={isMultBike ? "" : config.name}
+                data-ready={isMultBike ? introDone : undefined}
+              />
+            ) : config.name}
           </a>
+          {isMultBike && (
+            <h1 className="multbike-store-name">
+              {storeNameSuffix ? (
+                <>{lineName} <em className="model-word">{storeNameSuffix}</em></>
+              ) : config.name}
+            </h1>
+          )}
           <div className="nav-links">
             <a
               href="#bikes"
@@ -687,40 +711,53 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
             >
               {copy.navAbout}
             </a>
-            <a
-              href="#sacola"
-              className="bag-link"
-              ref={bagLinkRef}
-              aria-haspopup="dialog"
-              onClick={(event) => {
-                event.preventDefault();
-                setBagOpen(true);
-              }}
-            >
-              <IconBag />
-              {copy.bag}
-              <span className="bag-count">
-                <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.span
-                    key={bag.items.length}
-                    initial={{ y: "-100%", opacity: 0 }}
-                    animate={{ y: "0%", opacity: 1 }}
-                    exit={{ y: "100%", opacity: 0 }}
-                    transition={{ duration: reduced ? 0 : 0.3 }}
-                  >
-                    {bag.items.length}
-                  </motion.span>
-                </AnimatePresence>
-              </span>
-            </a>
+            {catalog ? (
+              <a
+                href={catalog.url}
+                className="bag-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={isMultBike ? `Instagram da ${config.name}` : undefined}
+              >
+                {isMultBike && <IconInstagram />}
+                Instagram
+              </a>
+            ) : (
+              <a
+                href="#sacola"
+                className="bag-link"
+                ref={bagLinkRef}
+                aria-haspopup="dialog"
+                onClick={(event) => {
+                  event.preventDefault();
+                  setBagOpen(true);
+                }}
+              >
+                <IconBag />
+                {copy.bag}
+                <span className="bag-count">
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.span
+                      key={bag.items.length}
+                      initial={{ y: "-100%", opacity: 0 }}
+                      animate={{ y: "0%", opacity: 1 }}
+                      exit={{ y: "100%", opacity: 0 }}
+                      transition={{ duration: reduced ? 0 : 0.3 }}
+                    >
+                      {bag.items.length}
+                    </motion.span>
+                  </AnimatePresence>
+                </span>
+              </a>
+            )}
           </div>
         </nav>
 
-        <h1 className="lineup-title" ref={headingRef} aria-live="polite" aria-atomic="true">
-          {lineName}{" "}
+        <LineupHeading className="lineup-title" ref={headingRef} aria-live="polite" aria-atomic="true">
+          {!catalog && `${lineName} `}
           <span className="model-word-slot">
             <AnimatePresence mode="wait" initial={false}>
-              <motion.em
+              <motion.span
                 key={model.id}
                 className="model-word"
                 initial={{ y: "105%" }}
@@ -731,18 +768,19 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
                   transition: { duration: reduced ? 0 : 0.26, ease: "linear", times: [0, 0.8, 1] },
                 }}
               >
-                {model.name.toLowerCase()}
-              </motion.em>
+                {catalog && <span className="catalog-title-brand">{titlePrefix} </span>}
+                <em>{catalog ? model.name : model.name.toLowerCase()}</em>
+              </motion.span>
             </AnimatePresence>
           </span>
-        </h1>
+        </LineupHeading>
 
         <div
           className={`pill${locked ? " is-locked" : ""}`}
           ref={pillRef}
           role="button"
           tabIndex={opened ? -1 : 0}
-          aria-label={`Configurar ${label}`}
+          aria-label={catalog ? `Ver ficha técnica de ${label}` : `Configurar ${label}`}
           aria-expanded={opened}
           aria-controls="configuration"
           aria-describedby="lineup-price"
@@ -793,9 +831,9 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
           className="add add-closed"
           ref={closedAddRef}
           type="button"
-          aria-label={`Adicionar ${label} à sacola`}
+          aria-label={catalog ? `Ver detalhes de ${label}` : `Adicionar ${label} à sacola`}
           inert={locked}
-          onClick={addToBag}
+          onClick={catalog ? () => actions.current.openConfiguration() : addToBag}
           style={{
             left: layout.pill.x + layout.pillCopy.addX,
             top: layout.pill.y + layout.pillCopy.addY,
@@ -805,7 +843,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
           whileHover={reduced ? undefined : { scale: 1.1 }}
           whileTap={reduced ? undefined : { scale: 0.92 }}
         >
-          <IconPlus />
+          {catalog ? <IconRight /> : <IconPlus />}
         </motion.button>
 
         <div className="lineup-controls" ref={controlsRef} aria-label="Navegação entre modelos" inert={phase !== "lineup" || !introDone}>
@@ -819,7 +857,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
                 key={item.id}
                 type="button"
                 className="dot"
-                aria-label={`${lineName} ${item.name}`}
+                aria-label={`${"brand" in item ? item.brand : lineName} ${item.name}`}
                 aria-current={index === activeIndex}
                 onClick={() => {
                   const delta = wrap(index - activeIndex + Math.floor(count / 2), count) - Math.floor(count / 2);
@@ -873,7 +911,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
                 <span className="price-label">{copy.price}</span>
                 <span className="price-value">{price}</span>
               </motion.p>
-              <motion.button
+              {!catalog && <motion.button
                 className="add"
                 type="button"
                 aria-label={`Adicionar ${label} à sacola`}
@@ -884,17 +922,27 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
                 whileTap={reduced ? undefined : { scale: 0.92 }}
               >
                 <IconPlus />
-              </motion.button>
+              </motion.button>}
             </div>
 
-            <Configurator
+            {catalog && catalogModel ? <CatalogDetails
+              model={catalogModel}
+              contact={catalog}
+              contactIcon={isMultBike ? <IconInstagram /> : undefined}
+              backLabel={copy.back}
+              backRef={backRef}
+              onBack={() => actions.current.closeConfiguration()}
+              unit={layout.unit}
+              reduced={reduced}
+              inert={!panelReady}
+            /> : <Configurator
               config={config}
               unit={layout.unit}
               reduced={reduced}
               activePart={activePart}
               selections={selections}
               firstIndex={2}
-              inert={!configReady || phase === "closing"}
+              inert={!panelReady}
               backRef={backRef}
               onBack={() => actions.current.closeConfiguration()}
               onChoosePart={setActivePart}
@@ -903,7 +951,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
                 next[part] = choice;
                 setSelections(next);
               }}
-            />
+            />}
           </motion.div>
         )}
 
@@ -929,7 +977,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
         </span>
       </main>
 
-      <Overlay open={bagOpen} onClose={closeBag} labelledBy="bag-title" variant="drawer" reduced={reduced}>
+      {!config.catalog && <Overlay open={bagOpen} onClose={closeBag} labelledBy="bag-title" variant="drawer" reduced={reduced}>
         <BagDrawer
           config={config}
           items={bag.items}
@@ -938,7 +986,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
           onRemove={bag.remove}
           onClose={closeBag}
         />
-      </Overlay>
+      </Overlay>}
 
       <Overlay open={aboutOpen} onClose={closeAbout} labelledBy="about-title" variant="dialog" reduced={reduced}>
         <button className="round-button dialog-close" type="button" aria-label="Fechar" onClick={closeAbout}>

@@ -45,6 +45,14 @@ export const IconBag = () => (
   </Icon>
 );
 
+export const IconInstagram = () => (
+  <Icon>
+    <rect x="3" y="3" width="18" height="18" rx="5" />
+    <circle cx="12" cy="12" r="4" />
+    <circle cx="17.4" cy="6.8" r="1" fill="currentColor" stroke="none" />
+  </Icon>
+);
+
 export const IconWhatsApp = () => (
   <Icon>
     <path d="M4 20l1.3-3.9A8 8 0 1 1 8.2 19L4 20z" />

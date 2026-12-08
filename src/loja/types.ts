@@ -83,7 +83,7 @@ export interface StoreCopy {
   added: string;
 }
 
-export interface StoreConfig {
+interface StoreIdentity {
   /** Nome da loja (logo em texto, título da aba). */
   name: string;
   /** Frase curta para a aba do navegador e para a descrição da página. */
@@ -110,7 +110,32 @@ export interface StoreConfig {
   /** Número com DDI e DDD, só dígitos (ex.: "5522999999999"). Ativa "Finalizar pelo WhatsApp". */
   whatsapp?: string;
 
-  models: BikeModel[];
-  parts: BikePart[];
   copy: StoreCopy;
 }
+
+export interface CatalogContact {
+  url: string;
+  label: string;
+}
+
+export interface CatalogBike extends Omit<BikeModel, "price"> {
+  brand: string;
+  category: string;
+  description: string;
+  specs: { label: string; value: string }[];
+  source: { label: string; url: string };
+  sourceNote?: string;
+}
+
+export interface ConfigurableStore extends StoreIdentity {
+  catalog?: never;
+  models: BikeModel[];
+  parts: BikePart[];
+}
+
+export type StoreConfig = ConfigurableStore | (StoreIdentity & {
+  /** Vitrine com ficha do modelo e contato direto. */
+  catalog: CatalogContact;
+  models: CatalogBike[];
+  parts: [];
+});

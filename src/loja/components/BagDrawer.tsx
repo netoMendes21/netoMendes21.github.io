@@ -1,11 +1,11 @@
 import type { CSSProperties } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import type { StoreConfig } from "../types.ts";
+import type { BikeModel, ConfigurableStore } from "../types.ts";
 import type { BagItem } from "../hooks/useBag.ts";
 import { IconClose, IconWhatsApp } from "./Icons.tsx";
 
 interface BagDrawerProps {
-  config: StoreConfig;
+  config: ConfigurableStore;
   items: BagItem[];
   money: Intl.NumberFormat;
   reduced: boolean;
@@ -17,7 +17,7 @@ export function BagDrawer({ config, items, money, reduced, onRemove, onClose }: 
   const { copy, models, lineName } = config;
   const lines = items
     .map((item) => ({ item, model: models.find(({ id }) => id === item.modelId) }))
-    .filter((line): line is { item: BagItem; model: StoreConfig["models"][number] } => Boolean(line.model));
+    .filter((line): line is { item: BagItem; model: BikeModel } => Boolean(line.model));
   const total = lines.reduce((sum, { model }) => sum + model.price, 0);
 
   const checkoutUrl = config.whatsapp
