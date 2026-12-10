@@ -80,7 +80,7 @@ interface BikeStoreProps {
 export function BikeStore({ config, slug }: BikeStoreProps) {
   const { models, parts, copy, lineName, catalog } = config;
   const storeSlug = slug.toLowerCase();
-  const isMultBike = storeSlug === "multbike";
+  const isCatalog = Boolean(catalog);
   const information = catalog?.information;
   const storeNameSuffix = config.name.startsWith(`${lineName} `) ? config.name.slice(lineName.length + 1) : "";
   const count = models.length;
@@ -110,7 +110,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
   const initialIndex = catalog ? 0 : Math.min(1, count - 1);
   const [activeIndex, setActiveIndex, activeRef] = useStateRef(initialIndex);
   const [phase, setPhase, phaseRef] = useStateRef<Phase>("lineup");
-  const [introDone, setIntroDone, introDoneRef] = useStateRef(isMultBike);
+  const [introDone, setIntroDone, introDoneRef] = useStateRef(isCatalog);
   const [requestedImages, setRequestedImages] = useState<ReadonlySet<number>>(() => new Set());
   const [switching, setSwitching, switchingRef] = useStateRef(false);
   const [dragging, setDragging] = useState(false);
@@ -139,7 +139,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
 
   // ---------------------------------------------------- valores animados
   const position = useMotionValue(initialIndex);
-  const intro = useMotionValue(reduced || isMultBike ? 1 : 0);
+  const intro = useMotionValue(reduced || isCatalog ? 1 : 0);
   const panelOpacity = useMotionValue(1);
   const openProgress = useMotionValue(0);
   const settle = useMotionValue(1);
@@ -267,7 +267,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
 
   useLayoutEffect(() => {
     const stage = stageRef.current;
-    if (isMultBike && stage) {
+    if (isCatalog && stage) {
       const measure = () => setLayout(measureStage(stage.clientWidth, stage.clientHeight));
       measure();
       const observer = new ResizeObserver(measure);
@@ -277,7 +277,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
     const onResize = () => setLayout(measureStage(window.innerWidth, window.innerHeight));
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
-  }, [isMultBike]);
+  }, [isCatalog]);
 
   const imageRadius = layout.mobile && layout.vw <= 490 ? 1 : 2;
   const nearbyImages = useMemo(() => new Set(
@@ -285,8 +285,8 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
   ), [activeIndex, count, imageRadius]);
 
   useEffect(() => {
-    if (isMultBike) setRequestedImages((loaded) => new Set([...loaded, ...nearbyImages]));
-  }, [isMultBike, nearbyImages]);
+    if (isCatalog) setRequestedImages((loaded) => new Set([...loaded, ...nearbyImages]));
+  }, [isCatalog, nearbyImages]);
 
   // ------------------------------------------------------------ navegação
   const updateModel = useCallback(
@@ -331,7 +331,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
   };
 
   actions.current.selectBike = (index: number) => {
-    if (isMultBike) lastInput.current = performance.now();
+    if (isCatalog) lastInput.current = performance.now();
     if (switchingRef.current || gestureRef.current?.dragging) {
       queuedSwitch.current = { index };
       return;
@@ -470,7 +470,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
   useEffect(() => {
     let cancelled = false;
     const fonts = loadStoreFonts(config);
-    if (isMultBike) return fonts.cleanup;
+    if (isCatalog) return fonts.cleanup;
     const images = Promise.all(models.map(({ image }) => preloadImage(image)));
 
     (async () => {
@@ -490,7 +490,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
       cancelled = true;
       fonts.cleanup();
     };
-  }, [config, intro, isMultBike, models, run, setIntroDone]);
+  }, [config, intro, isCatalog, models, run, setIntroDone]);
 
   // ---------------------------------------- roda do mouse, arraste, teclado
   useEffect(() => {
@@ -500,7 +500,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
     const onWheel = (event: WheelEvent) => {
       lastInput.current = performance.now();
       if (event.ctrlKey || phaseRef.current !== "lineup" || !introDoneRef.current || dialogOpenRef.current) return;
-      if (isMultBike && Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      if (isCatalog && Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
       event.preventDefault();
       const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
       const magnitude = Math.abs(delta) * [1, 16, layoutRef.current.vh][event.deltaMode];
@@ -605,10 +605,10 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
     };
     const onPointerLeave = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
-      if (isMultBike) setCarouselHover(false);
+      if (isCatalog) setCarouselHover(false);
       else lastInput.current = performance.now();
     };
-    const observer = isMultBike ? new IntersectionObserver(([entry]) => {
+    const observer = isCatalog ? new IntersectionObserver(([entry]) => {
       stageVisible.current = entry.intersectionRatio >= 0.5;
       if (stageVisible.current) lastInput.current = performance.now();
     }, { threshold: 0.5 }) : null;
@@ -617,7 +617,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
     stage.addEventListener("wheel", onWheel, { passive: false });
     stage.addEventListener("pointerdown", onPointerDown);
     stage.addEventListener("pointermove", onPointerMove);
-    if (isMultBike) stage.addEventListener("pointerover", onPointerOver);
+    if (isCatalog) stage.addEventListener("pointerover", onPointerOver);
     stage.addEventListener("pointerleave", onPointerLeave);
     window.addEventListener("pointerup", endGesture);
     window.addEventListener("pointercancel", endGesture);
@@ -635,7 +635,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
       window.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [activeRef, introDoneRef, isMultBike, moveTo, panelOpacity, phaseRef, position, run, setSwitching, switchingRef]);
+  }, [activeRef, introDoneRef, isCatalog, moveTo, panelOpacity, phaseRef, position, run, setSwitching, switchingRef]);
 
   // ---------------------------------------------------- troca automática
   useEffect(() => {
@@ -650,14 +650,14 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
         !gestureRef.current &&
         !document.hidden &&
         !dialogOpenRef.current &&
-        (!isMultBike || (!mouseOnCarousel.current && !stageTouches.current.size && stageVisible.current)) &&
+        (!isCatalog || (!mouseOnCarousel.current && !stageTouches.current.size && stageVisible.current)) &&
         performance.now() - lastInput.current >= autoplay.idleMs
       ) {
         actions.current.switchBike(1);
       }
     }, 50);
     return () => clearInterval(timer);
-  }, [config.autoplay, introDoneRef, isMultBike, phaseRef, reduced, switchingRef]);
+  }, [config.autoplay, introDoneRef, isCatalog, phaseRef, reduced, switchingRef]);
 
   // ---------------------------------------------------------- render
   const model = models[activeIndex];
@@ -689,7 +689,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
 
   const closeBag = useCallback(() => setBagOpen(false), []);
   const closeAbout = useCallback(() => setAboutOpen(false), []);
-  const LineupHeading = isMultBike ? "h2" : "h1";
+  const LineupHeading = isCatalog ? "h2" : "h1";
 
   return (
     <div className="loja" data-store={storeSlug} style={stageStyle}>
@@ -701,7 +701,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
         aria-label={`${config.name}: ${config.tagline}`}
         data-store={storeSlug}
         data-mobile={layout.mobile}
-        data-catalog={Boolean(catalog)}
+        data-catalog={isCatalog}
         data-dragging={dragging}
         inert={bagOpen || aboutOpen}
       >
@@ -722,7 +722,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
           <a
             className="logo"
             href="#bikes"
-            aria-label={isMultBike ? config.name : undefined}
+            aria-label={isCatalog ? config.name : undefined}
             onClick={(event) => {
               event.preventDefault();
               queuedOpen.current = false;
@@ -731,15 +731,15 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
           >
             {config.logo ? (
               <img
-                className={isMultBike ? "multbike-emblem" : undefined}
+                className={isCatalog ? "catalog-emblem" : undefined}
                 src={config.logo}
-                alt={isMultBike ? "" : config.name}
-                data-ready={isMultBike ? introDone : undefined}
+                alt={isCatalog ? "" : config.name}
+                data-ready={isCatalog ? introDone : undefined}
               />
             ) : config.name}
           </a>
-          {isMultBike && (
-            <h1 className="multbike-store-name">
+          {isCatalog && (
+            <h1 className="catalog-store-name">
               {storeNameSuffix ? (
                 <>{lineName} <em className="model-word">{storeNameSuffix}</em></>
               ) : config.name}
@@ -766,7 +766,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
             >
               {copy.navParts}
             </a>
-            {!information && <a
+            <a
               href="#sobre"
               className="nav-extra"
               aria-haspopup="dialog"
@@ -776,16 +776,16 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
               }}
             >
               {copy.navAbout}
-            </a>}
+            </a>
             {catalog ? (
               <a
                 href={catalog.url}
                 className="bag-link"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={isMultBike ? `Instagram da ${config.name}` : undefined}
+                aria-label={isCatalog ? `Instagram da ${config.name}` : undefined}
               >
-                {isMultBike && <IconInstagram />}
+                {isCatalog && <IconInstagram />}
                 Instagram
               </a>
             ) : (
@@ -877,7 +877,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
           </p>
         </div>
 
-        <div className="bike-row" aria-hidden={isMultBike ? undefined : true}>
+        <div className="bike-row" aria-hidden={isCatalog ? undefined : true}>
           {models.map((item, index) => (
             <div
               key={item.id}
@@ -887,17 +887,17 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
               }}
             >
               <div className="bike-float">
-                {(!isMultBike || nearbyImages.has(index) || requestedImages.has(index)) && (
+                {(!isCatalog || nearbyImages.has(index) || requestedImages.has(index)) && (
                   <img
                     src={item.image}
                     alt=""
                     draggable={false}
-                    decoding={isMultBike ? "async" : undefined}
-                    fetchPriority={isMultBike ? index === activeIndex ? "high" : "low" : undefined}
+                    decoding={isCatalog ? "async" : undefined}
+                    fetchPriority={isCatalog ? index === activeIndex ? "high" : "low" : undefined}
                   />
                 )}
               </div>
-              {isMultBike && !opened && nearbyImages.has(index) && (
+              {isCatalog && !opened && nearbyImages.has(index) && (
                 <button
                   className="bike-hit"
                   type="button"
@@ -934,7 +934,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
         </motion.button>
 
         <div className="lineup-controls" ref={controlsRef} aria-label="Navegação entre modelos" inert={phase !== "lineup" || !introDone}>
-          {information && (
+          {catalog && (
             <button className="lineup-details" type="button" aria-controls="configuration" onClick={() => actions.current.openConfiguration()}>
               Ver ficha técnica
               <IconRight />
@@ -1018,7 +1018,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
             {catalog && catalogModel ? <CatalogDetails
               model={catalogModel}
               contact={catalog}
-              contactIcon={isMultBike ? <IconInstagram /> : undefined}
+              contactIcon={isCatalog ? <IconInstagram /> : undefined}
               backLabel={copy.back}
               backRef={backRef}
               onBack={() => actions.current.closeConfiguration()}

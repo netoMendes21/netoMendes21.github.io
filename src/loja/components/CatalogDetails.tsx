@@ -21,7 +21,7 @@ interface CatalogDetailsProps {
 export function CatalogDetails({
   model, contact, contactIcon, backLabel, backRef, onBack, unit, reduced, inert,
 }: CatalogDetailsProps) {
-  const variants = (item: number) => openItemVariants("x", 28 * unit, 2 + item, reduced);
+  const variants = (item: number) => openItemVariants("y", 18 * unit, 2 + item, reduced);
   const whatsapp = contact.information?.whatsappUrl;
 
   return (

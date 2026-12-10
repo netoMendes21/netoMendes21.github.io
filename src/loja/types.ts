@@ -120,12 +120,14 @@ export interface CatalogContact {
 }
 
 export interface StoreInformation {
-  street: string;
-  city: string;
-  postalCode: string;
-  mapsUrl: string;
-  openingHours: string;
-  whatsappUrl: string;
+  street?: string;
+  city?: string;
+  postalCode?: string;
+  mapsUrl?: string;
+  openingHours?: string;
+  email?: string;
+  whatsappNumber?: string;
+  whatsappUrl?: string;
 }
 
 export interface CatalogBike extends Omit<BikeModel, "price"> {

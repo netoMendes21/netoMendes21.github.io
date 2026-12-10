@@ -1,0 +1,477 @@
+html[data-store="lmbike"],
+html[data-store="lmbike"] body {
+  height: auto;
+  min-height: 100%;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+html[data-store="lmbike"] {
+  scrollbar-width: none;
+}
+
+html[data-store="lmbike"]::-webkit-scrollbar {
+  display: none;
+}
+
+.loja[data-store="lmbike"] {
+  position: relative;
+  inset: auto;
+  min-height: 100svh;
+  overflow: clip;
+  --contact-accent: #9e331e;
+  --contact-hover: #f7e3dc;
+  --contact-border: #e8d9cf;
+  --lmbike-bar: #252329;
+  --lmbike-bar-ink: #f2ebe4;
+}
+
+.stage[data-store="lmbike"] {
+  position: relative;
+  inset: auto;
+  height: 100svh;
+  min-height: 500px;
+  isolation: isolate;
+  --lmbike-logo-size: clamp(58px, 5.5vw, 72px);
+  --lmbike-nav-padding: clamp(8px, calc(10 * var(--u)), 12px);
+  --lmbike-nav-height: calc(var(--lmbike-logo-size) + 2 * var(--lmbike-nav-padding));
+}
+
+.stage[data-store="lmbike"] .site-nav {
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(8px, 1.1vw, 18px);
+  padding-block: var(--lmbike-nav-padding);
+  padding-inline-start: min(calc(var(--frame-x) + 38 * var(--u)), max(14px, calc((100% - 786px) / 2)));
+  padding-inline-end: min(calc(var(--frame-x) + 70 * var(--u)), max(16px, calc((100% - 786px) / 2)));
+  background: var(--lmbike-bar);
+  color: var(--lmbike-bar-ink);
+  --ink: var(--lmbike-bar-ink);
+  --on: var(--lmbike-bar-ink);
+}
+
+.stage[data-store="lmbike"] .site-nav .logo {
+  position: static;
+  justify-self: start;
+  color: var(--ink);
+}
+
+.stage[data-store="lmbike"] .site-nav .catalog-emblem {
+  display: block;
+  width: var(--lmbike-logo-size);
+  height: var(--lmbike-logo-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: contain;
+  padding: calc(var(--lmbike-logo-size) * 0.065);
+  background: #1b191f;
+}
+
+.catalog-store-name {
+  justify-self: start;
+  min-width: 0;
+  margin: 0;
+  font-size: clamp(26px, calc(43 * var(--u)), 45px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  text-align: left;
+}
+
+.stage[data-store="lmbike"] .site-nav .nav-links {
+  position: static;
+  justify-self: end;
+  gap: clamp(10px, 1.35vw, 24px);
+  font-size: clamp(13px, calc(16 * var(--u)), 17px);
+}
+
+.stage[data-store="lmbike"] .site-nav .bag-link {
+  min-height: 44px;
+  margin-left: 0;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.stage[data-store="lmbike"] .site-nav .bag-link:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.stage[data-store="lmbike"] .site-nav .bag-link .icon,
+.stage[data-store="lmbike"] .catalog-cta .icon {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+}
+
+.stage[data-store="lmbike"] :is(.stage-glow, .watermark, .pill-copy .model-label) {
+  display: none;
+}
+
+.stage[data-store="lmbike"] .pill {
+  background: transparent;
+  box-shadow: none;
+}
+
+.stage[data-store="lmbike"] :is(.pill-copy, .open-copy) {
+  --on: var(--ink);
+}
+
+.stage[data-store="lmbike"] .pill:focus-visible {
+  outline: none;
+}
+
+.stage[data-store="lmbike"] .pill:focus-visible ~ .add-closed {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.stage[data-store="lmbike"] .open-layer {
+  z-index: auto;
+}
+
+.stage[data-store="lmbike"] .bike-row {
+  z-index: 4;
+}
+
+.stage[data-store="lmbike"] .bike::before {
+  content: "";
+  position: absolute;
+  inset: auto -12% -9%;
+  z-index: -1;
+  height: 72%;
+  background: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--cobalt) 42%, transparent), transparent);
+  opacity: 0;
+}
+
+.stage[data-store="lmbike"] .bike.is-active::before {
+  opacity: 1;
+}
+
+.stage[data-store="lmbike"] .bike-hit {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  pointer-events: auto;
+}
+
+.stage[data-store="lmbike"] .catalog-details {
+  z-index: 5;
+}
+
+.stage[data-store="lmbike"] .catalog-details .catalog-sheet {
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+
+.stage[data-store="lmbike"] .catalog-sheet::-webkit-scrollbar {
+  display: none;
+}
+
+.stage[data-store="lmbike"][data-mobile="false"] .catalog-sheet {
+  top: max(calc(var(--frame-y) + 127 * var(--u)), calc(var(--lmbike-nav-height) + 12px));
+  right: clamp(24px, 5vw, 80px);
+  bottom: max(24px, calc(26 * var(--u)));
+  width: auto;
+}
+
+.stage[data-store="lmbike"][data-mobile="false"] .catalog-description {
+  max-width: 64ch;
+}
+
+.stage[data-store="lmbike"][data-mobile="false"] .catalog-specs {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 152px), 1fr));
+}
+
+.stage[data-store="lmbike"][data-mobile="false"] .lineup-title {
+  top: calc(var(--frame-y) + 758 * var(--u));
+  z-index: 3;
+  max-inline-size: calc(900 * var(--u));
+  font-size: clamp(26px, 88 * var(--u), 94px);
+}
+
+.stage[data-store="lmbike"] .lineup-controls {
+  top: auto;
+  bottom: calc(var(--frame-y) + 102 * var(--u));
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  column-gap: calc(16 * var(--u));
+  row-gap: max(10px, calc(17 * var(--u)));
+}
+
+.stage[data-store="lmbike"] .lineup-details {
+  display: inline-flex;
+  grid-column: 1 / -1;
+  justify-self: end;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 44px;
+  padding: 0.55em 1em;
+  border: 1px solid var(--plus);
+  border-radius: 999px;
+  background: var(--plus);
+  color: #fff;
+  font-size: max(14px, calc(15 * var(--u)));
+  font-weight: 650;
+  transition: background-color var(--theme-time), border-color var(--theme-time), box-shadow 0.2s ease;
+}
+
+.stage[data-store="lmbike"] .lineup-details:hover {
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--plus) 30%, transparent);
+}
+
+.stage[data-store="lmbike"] .open-copy .model-label {
+  top: max(calc(var(--frame-y) + 122 * var(--u)), calc(var(--lmbike-nav-height) + 12px));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-store="lmbike"] .bike::before {
+    transition: opacity 350ms ease;
+  }
+
+  .catalog-emblem[data-ready="false"] {
+    opacity: 0;
+  }
+
+  .catalog-emblem[data-ready="true"] {
+    animation: catalog-emblem-in 680ms cubic-bezier(0.22, 0.72, 0.28, 1) both;
+  }
+
+  .stage[data-store="lmbike"] .bike .bike-float {
+    animation: lmbike-float 5.6s ease-in-out infinite;
+  }
+
+  .stage[data-store="lmbike"] .bike:nth-child(2n) .bike-float {
+    animation-delay: -2.2s;
+  }
+
+  .stage[data-store="lmbike"] .bike:nth-child(3n) .bike-float {
+    animation-duration: 6.4s;
+  }
+
+  .store-whatsapp-icon {
+    animation: store-whatsapp-bob 2.8s ease-in-out infinite;
+  }
+}
+
+@keyframes catalog-emblem-in {
+  0% { opacity: 0; transform: translateY(9px) scale(0.78) rotate(-8deg); }
+  66% { opacity: 1; transform: translateY(-2px) scale(1.035) rotate(2deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes lmbike-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.3%); }
+}
+
+@keyframes store-whatsapp-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.stage[data-store="lmbike"][data-mobile="true"] {
+  --lmbike-logo-size: 56px;
+}
+
+.stage[data-store="lmbike"][data-mobile="true"] .site-nav {
+  padding-inline-start: max(12px, calc((100% - 390px) / 2 + 14px));
+  padding-inline-end: max(16px, calc((100% - 390px) / 2 + 20px));
+}
+
+.stage[data-store="lmbike"][data-mobile="true"] .catalog-store-name {
+  font-size: clamp(17px, 5.4vw, 23px);
+}
+
+.stage[data-store="lmbike"][data-mobile="true"] .site-nav .nav-links {
+  font-size: clamp(14px, 4.23vw, 16.5px);
+}
+
+.stage[data-store="lmbike"][data-mobile="true"] .site-nav .bag-link {
+  gap: 0.32em;
+  padding-inline: 0.55em;
+}
+
+.stage[data-store="lmbike"][data-mobile="true"] .site-nav .bag-link .icon {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.stage[data-store="lmbike"][data-mobile="true"] .site-nav .nav-links > a[href="#bikes"] {
+  display: none;
+}
+
+.stage[data-store="lmbike"][data-mobile="true"] .open-copy .model-label {
+  top: calc(var(--lmbike-nav-height) + 12px);
+  max-width: calc(222 * var(--u));
+}
+
+.stage[data-store="lmbike"][data-mobile="true"] .open-copy .price {
+  top: calc(var(--lmbike-nav-height) + 6px);
+}
+
+.stage[data-store="lmbike"][data-mobile="true"] .catalog-specs {
+  margin-bottom: 8px;
+}
+
+.stage[data-store="lmbike"][data-mobile="true"] .lineup-title {
+  top: calc(525 * var(--u));
+  max-inline-size: calc(346 * var(--u));
+  font-size: calc(35 * var(--u));
+}
+
+.stage[data-store="lmbike"][data-mobile="true"] .lineup-controls {
+  top: auto;
+  bottom: max(82px, calc(62 * var(--u)));
+  grid-template-columns: 1fr auto;
+}
+
+.stage[data-store="lmbike"][data-mobile="true"] .lineup-details {
+  justify-self: start;
+}
+
+.stage[data-store="lmbike"][data-mobile="true"] .catalog-sheet {
+  padding-bottom: max(84px, calc(env(safe-area-inset-bottom) + 68px));
+}
+
+.stage[data-store="lmbike"] .catalog-contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stage[data-store="lmbike"] .catalog-cta {
+  background: var(--contact-accent);
+}
+
+.stage[data-store="lmbike"] .catalog-cta:hover {
+  background: #762512;
+}
+
+.stage[data-store="lmbike"] .catalog-cta-secondary {
+  border: 1px solid var(--contact-border);
+  background: transparent;
+  color: var(--ink);
+}
+
+.stage[data-store="lmbike"] .catalog-cta-secondary:hover {
+  background: var(--contact-hover);
+}
+
+.store-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px clamp(16px, 2.3vw, 32px);
+  padding: 22px max(clamp(16px, 4.5vw, 64px), calc((100% - 1180px) / 2)) 26px;
+  border-top: 1px solid #524750;
+  background: var(--lmbike-bar);
+  color: var(--lmbike-bar-ink);
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.store-footer h2 {
+  margin: 0 0 7px;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.store-footer address {
+  font-style: normal;
+}
+
+.store-footer p {
+  margin: 0;
+}
+
+.store-opening-hours {
+  white-space: pre-line;
+}
+
+.store-footer-contact p + p {
+  margin-top: 4px;
+}
+
+.loja .store-footer a {
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: #b19d93;
+  text-underline-offset: 0.18em;
+}
+
+.loja .store-footer a:hover {
+  color: #ffd0bb;
+  text-decoration-color: currentColor;
+}
+
+.loja .store-whatsapp-float {
+  position: fixed;
+  z-index: 15;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+}
+
+.store-whatsapp-icon,
+.store-whatsapp-label {
+  border: 1px solid var(--contact-border);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 8px 24px #17221326;
+}
+
+.store-whatsapp-label small {
+  display: block;
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 450;
+}
+
+.store-whatsapp-icon {
+  display: grid;
+  flex: none;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+}
+
+.store-whatsapp-label {
+  padding: 7px 11px;
+  color: var(--contact-accent);
+  font-size: 0.875rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.store-whatsapp-float .icon {
+  width: 32px;
+  height: 32px;
+}
+
+a.store-whatsapp-float:hover :is(.store-whatsapp-icon, .store-whatsapp-label) {
+  background: #fbf0e9;
+}
+
+.loja .store-whatsapp-float:focus-visible {
+  outline-color: #de765d;
+}
+
+@media (max-width: 1350px) {
+  .store-footer {
+    padding-bottom: max(80px, calc(env(safe-area-inset-bottom) + 66px));
+  }
+}
+
+@media (max-width: 700px) {
+  .store-footer {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 14px;
+  }
+}
