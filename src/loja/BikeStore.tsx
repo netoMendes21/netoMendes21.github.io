@@ -780,12 +780,12 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
             {catalog ? (
               <a
                 href={catalog.url}
-                className="bag-link"
+                className="catalog-nav-instagram"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={isCatalog ? `Instagram da ${config.name}` : undefined}
+                aria-label={`Instagram da ${config.name}`}
               >
-                {isCatalog && <IconInstagram />}
+                <IconInstagram />
                 Instagram
               </a>
             ) : (
