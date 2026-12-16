@@ -35,6 +35,12 @@ export const IconClose = () => (
   </Icon>
 );
 
+export const IconMenu = () => (
+  <Icon>
+    <path d="M4 6h16M4 12h16M4 18h16" />
+  </Icon>
+);
+
 export const IconCheck = () => (
   <Icon>
     <path d="m5 12.5 4.5 4.5L19 7.5" />

@@ -1047,7 +1047,7 @@ body {
   background: color-mix(in srgb, var(--on) 12%, transparent);
 }
 
-.stage[data-mobile="true"] .nav-extra {
+.stage[data-mobile="true"][data-catalog="false"] .nav-extra {
   display: none;
 }
 

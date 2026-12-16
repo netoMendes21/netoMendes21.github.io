@@ -11,10 +11,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <style>
-      .lmbike-loading { display: none; }
-      html[data-store="lmbike"] { background: #f7f4ef; }
-      html[data-store="lmbike"] body { margin: 0; }
-      html[data-store="lmbike"] #root:empty + .lmbike-loading,
+      .store-loading { display: none; }
+      html[data-store] { background: var(--store-bg, #f7f4ef); }
+      html[data-store] body { margin: 0; }
+      html[data-store] #root:empty + .store-loading,
       .store-load-error {
         display: grid;
         min-height: 100svh;
@@ -23,20 +23,34 @@
         justify-items: center;
         gap: 16px;
         padding: 24px;
-        background: #f7f4ef;
+        background: var(--store-bg, #f7f4ef);
         color: #242022;
         font: 1rem system-ui, sans-serif;
         text-align: center;
       }
-      .lmbike-loading strong { font-size: clamp(1.3rem, 5vw, 1.75rem); }
-      .lmbike-loading p, .store-load-error p { margin: 0; }
+      .store-loading strong { font-size: clamp(1.3rem, 5vw, 1.75rem); }
+      .store-loading p, .store-load-error p { margin: 0; }
     </style>
     <script>
       // Portfólio: aplica o tema salvo antes da primeira pintura (evita "flash").
       // As lojas (/NomeDaLoja) têm identidade própria e ignoram este tema.
       try {
-        if (/^\/lmbike(?:\/(?:index\.html)?)?$/i.test(location.pathname)) {
-          document.documentElement.dataset.store = "lmbike";
+        // Catálogos de lojas: nome e fundo da tela de carregamento (mesmo fundo do config.ts).
+        var catalogs = {
+          lmbike: ["LM Bike", "#f7f4ef"],
+          rdbike: ["RD Bike Shop", "#f6f4f3"],
+          maniadebike: ["Mania de Bike", "#f8f4ef"],
+          totalbike: ["Total Bike", "#f7f3f1"],
+          ciclovila: ["Ciclovila", "#f2f5f8"],
+          casadociclista: ["Casa do Ciclista", "#f6f4f3"],
+          zebike: ["Zé Bike", "#f3f5f9"],
+        };
+        var storeMatch = location.pathname.match(/^\/([^/]+?)(?:\/(?:index\.html)?)?$/);
+        var storeSlug = storeMatch && storeMatch[1].toLowerCase();
+        if (storeSlug && catalogs.hasOwnProperty(storeSlug)) {
+          document.documentElement.dataset.store = storeSlug;
+          document.documentElement.style.setProperty("--store-bg", catalogs[storeSlug][1]);
+          window.storeLoadingName = catalogs[storeSlug][0];
         }
         var isPortfolio = /^\/(index\.html)?$/.test(location.pathname);
         if (isPortfolio && localStorage.getItem("portfolio-theme") === "light") {
@@ -51,10 +65,13 @@
   </head>
   <body>
     <div id="root"></div>
-    <div class="lmbike-loading" role="status">
-      <strong>LM Bike</strong>
+    <div class="store-loading" role="status">
+      <strong></strong>
       <p>Carregando catálogo…</p>
     </div>
+    <script>
+      document.querySelector(".store-loading strong").textContent = window.storeLoadingName || "";
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

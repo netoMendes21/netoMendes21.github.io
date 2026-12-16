@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -35,7 +36,7 @@ import { CatalogDetails } from "./components/CatalogDetails.tsx";
 import { BagDrawer } from "./components/BagDrawer.tsx";
 import { Overlay } from "./components/Overlay.tsx";
 import { StoreFooter } from "./components/StoreInformation.tsx";
-import { IconBag, IconClose, IconInstagram, IconLeft, IconPlus, IconRight } from "./components/Icons.tsx";
+import { IconBag, IconClose, IconInstagram, IconLeft, IconMenu, IconPlus, IconRight } from "./components/Icons.tsx";
 import "./store.css";
 
 type Phase = "lineup" | "opening" | "open" | "closing";
@@ -119,6 +120,9 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
   const [selections, setSelections, selectionsRef] = useStateRef<number[]>(parts.map(() => 0));
   const [bagOpen, setBagOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
+  const mobileCatalogNav = isCatalog && layout.mobile;
+  const navLinksId = useId();
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
   const [status, setStatus] = useState("");
   const bag = useBag(slug);
@@ -147,6 +151,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
   // ------------------------------------------------------------- elementos
   const stageRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
+  const navToggleRef = useRef<HTMLButtonElement>(null);
   const pillRef = useRef<HTMLDivElement>(null);
   const pillCopyRef = useRef<HTMLDivElement>(null);
   const closedAddRef = useRef<HTMLButtonElement>(null);
@@ -268,7 +273,11 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
   useLayoutEffect(() => {
     const stage = stageRef.current;
     if (isCatalog && stage) {
-      const measure = () => setLayout(measureStage(stage.clientWidth, stage.clientHeight));
+      const measure = () => {
+        const nextLayout = measureStage(stage.clientWidth, stage.clientHeight);
+        setLayout(nextLayout);
+        if (!nextLayout.mobile) setNavOpen(false);
+      };
       measure();
       const observer = new ResizeObserver(measure);
       observer.observe(stage);
@@ -278,6 +287,31 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, [isCatalog]);
+
+  const closeNavMenu = useCallback(() => {
+    setNavOpen(false);
+    navToggleRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  useEffect(() => {
+    if (!navOpen) return;
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !navRef.current?.contains(event.target)) setNavOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      closeNavMenu();
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [closeNavMenu, navOpen]);
 
   const imageRadius = layout.mobile && layout.vw <= 490 ? 1 : 2;
   const nearbyImages = useMemo(() => new Set(
@@ -725,6 +759,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
             aria-label={isCatalog ? config.name : undefined}
             onClick={(event) => {
               event.preventDefault();
+              if (navOpen) closeNavMenu();
               queuedOpen.current = false;
               actions.current.closeConfiguration();
             }}
@@ -745,7 +780,27 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
               ) : config.name}
             </h1>
           )}
-          <div className="nav-links">
+          {mobileCatalogNav && (
+            <button
+              className="catalog-nav-toggle"
+              type="button"
+              ref={navToggleRef}
+              aria-controls={navLinksId}
+              aria-expanded={navOpen}
+              aria-label={navOpen ? "Fechar menu" : "Abrir menu"}
+              onClick={() => setNavOpen(!navOpen)}
+            >
+              {navOpen ? <IconClose /> : <IconMenu />}
+            </button>
+          )}
+          <div
+            id={navLinksId}
+            className="nav-links"
+            hidden={mobileCatalogNav && !navOpen}
+            onClick={(event) => {
+              if (navOpen && event.target instanceof Element && event.target.closest("a")) closeNavMenu();
+            }}
+          >
             <a
               href="#bikes"
               onClick={(event) => {

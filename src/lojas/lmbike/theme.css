@@ -44,8 +44,6 @@ html[data-store="lmbike"]::-webkit-scrollbar {
   align-items: center;
   gap: clamp(8px, 1.1vw, 18px);
   padding-block: var(--lmbike-nav-padding);
-  padding-inline-start: min(calc(var(--frame-x) + 38 * var(--u)), max(14px, calc((100% - 786px) / 2)));
-  padding-inline-end: min(calc(var(--frame-x) + 70 * var(--u)), max(16px, calc((100% - 786px) / 2)));
   background: var(--lmbike-bar);
   color: var(--lmbike-bar-ink);
   --ink: var(--lmbike-bar-ink);
@@ -279,17 +277,8 @@ html[data-store="lmbike"]::-webkit-scrollbar {
   --lmbike-logo-size: 56px;
 }
 
-.stage[data-store="lmbike"][data-mobile="true"] .site-nav {
-  padding-inline-start: max(12px, calc((100% - 390px) / 2 + 14px));
-  padding-inline-end: max(16px, calc((100% - 390px) / 2 + 20px));
-}
-
 .stage[data-store="lmbike"][data-mobile="true"] .catalog-store-name {
   font-size: clamp(17px, 5.4vw, 23px);
-}
-
-.stage[data-store="lmbike"][data-mobile="true"] .site-nav .nav-links {
-  font-size: clamp(14px, 4.23vw, 16.5px);
 }
 
 .stage[data-store="lmbike"][data-mobile="true"] .site-nav .catalog-nav-instagram {
@@ -300,10 +289,6 @@ html[data-store="lmbike"]::-webkit-scrollbar {
 .stage[data-store="lmbike"][data-mobile="true"] .site-nav .catalog-nav-instagram .icon {
   width: 1.15em;
   height: 1.15em;
-}
-
-.stage[data-store="lmbike"][data-mobile="true"] .site-nav .nav-links > a[href="#bikes"] {
-  display: none;
 }
 
 .stage[data-store="lmbike"][data-mobile="true"] .open-copy .model-label {

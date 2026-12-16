@@ -4,11 +4,11 @@ Cada loja é **uma pasta** dentro de `src/lojas/`. O nome da pasta vira a rota d
 
 | Pasta                     | Endereço                                   |
 | ------------------------- | ------------------------------------------ |
-| `src/lojas/Pliko/`        | `https://netomendes21.github.io/Pliko`     |
-| `src/lojas/Loja1/`        | `https://netomendes21.github.io/Loja1`     |
-| `src/lojas/BikeCenter/`   | `https://netomendes21.github.io/BikeCenter`|
+| `src/lojas/rdbike/`        | `https://netomendes21.github.io/rdbike/`   |
+| `src/lojas/zebike/`        | `https://netomendes21.github.io/zebike/`   |
+| `src/lojas/lmbike/`        | `https://netomendes21.github.io/lmbike/`   |
 
-- A rota aceita maiúsculas e minúsculas (`/pliko` também abre a Pliko).
+- A rota aceita maiúsculas e minúsculas (`/RDBike` também abre a RD Bike Shop).
 - Use nomes **sem espaço e sem acento** na pasta (ex.: `BikeCenterNiteroi`).
 - Pastas que começam com `_` são ignoradas (bom para rascunho).
 - A loja é **independente** do portfólio: tem título, favicon, fontes, cores e
@@ -17,7 +17,7 @@ Cada loja é **uma pasta** dentro de `src/lojas/`. O nome da pasta vira a rota d
 ## Estrutura de uma loja
 
 ```
-src/lojas/Pliko/
+src/lojas/_Pliko/
 ├── config.ts        ← TUDO da loja: nome, cores, modelos, preços, textos
 ├── bikes/           ← uma imagem por modelo (o que aparece no carrossel)
 │   ├── air.webp
@@ -41,7 +41,7 @@ documentados em `src/loja/types.ts`.
 **Caminho:** `src/lojas/<NomeDaLoja>/bikes/<modelo>.webp`
 
 Se você salvar a imagem nova **com o mesmo nome** (ex.: substituir
-`src/lojas/Pliko/bikes/air.webp`), não precisa mexer em código nenhum.
+`src/lojas/_Pliko/bikes/air.webp`), não precisa mexer em código nenhum.
 Para usar PNG, troque a extensão no `import` correspondente do `config.ts`.
 
 ### Especificação da imagem
@@ -106,7 +106,7 @@ Peças do configurador: mantenha as mesmas da Pliko
 Texto do "Sobre": A Bike Center monta bikes urbanas sob medida desde 2015.
 
 Regras:
-- Copie src/lojas/Pliko para src/lojas/<pasta> e edite só o config.ts.
+- Copie src/lojas/_Pliko para src/lojas/<pasta> e edite só o config.ts.
 - Gere a paleta de cada modelo a partir da cor principal (regras no LOJAS.md).
 - Enquanto eu não mandar as imagens reais, use as bikes da Pliko como
   provisórias, renomeando os arquivos para o nome de cada modelo.
@@ -143,6 +143,3 @@ Source**, escolha **GitHub Actions** (uma vez só).
 O build gera `dist/<NomeDaLoja>/index.html` para cada loja, já com o título e
 a descrição da loja (a prévia do link no WhatsApp mostra o nome certo), e um
 `404.html` que garante que qualquer rota abra o site.
-
-Rotas antigas que devem abrir uma loja ficam em dois lugares: `aliases` em
-`src/lojas/index.ts` e `ALIASES` em `vite.config.ts` (hoje: `/bicicleta` → Pliko).

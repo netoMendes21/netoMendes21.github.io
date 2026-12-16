@@ -4,8 +4,6 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 const LOJAS_DIR = resolve(__dirname, "src/lojas");
-/** Rotas antigas que continuam abrindo uma loja (mesma lista de src/lojas/index.ts). */
-const ALIASES: Record<string, string> = { bicicleta: "Pliko" };
 
 function readField(source: string, field: string) {
   return source.match(new RegExp(`${field}:\\s*"([^"]*)"`))?.[1];
@@ -36,7 +34,6 @@ function lojasPages(): Plugin {
           existsSync(join(LOJAS_DIR, entry.name, "config.ts")),
       );
 
-      const pages = new Map<string, string>();
       for (const { name } of stores) {
         const config = readFileSync(join(LOJAS_DIR, name, "config.ts"), "utf-8");
         const storeName = readField(config, "name") ?? name;
@@ -52,17 +49,8 @@ function lojasPages(): Plugin {
             "</head>",
             `  <meta property="og:title" content="${title}" />\n    <meta property="og:description" content="${description}" />\n  </head>`,
           );
-        pages.set(name, page);
-      }
-
-      for (const [alias, target] of Object.entries(ALIASES)) {
-        const page = pages.get(target);
-        if (page) pages.set(alias, page);
-      }
-
-      for (const [route, page] of pages) {
-        mkdirSync(join(dist, route), { recursive: true });
-        writeFileSync(join(dist, route, "index.html"), page);
+        mkdirSync(join(dist, name), { recursive: true });
+        writeFileSync(join(dist, name, "index.html"), page);
       }
     },
   };

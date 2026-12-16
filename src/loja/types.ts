@@ -3,7 +3,7 @@
  *
  * Cada loja é uma pasta em `src/lojas/<NomeDaLoja>/` com um `config.ts`
  * que exporta (default) um objeto `StoreConfig`. O nome da pasta vira a rota:
- *   src/lojas/Pliko/config.ts  →  https://netomendes21.github.io/Pliko
+ *   src/lojas/lmbike/config.ts  →  https://netomendes21.github.io/lmbike/
  *
  * Nada aqui depende do portfólio: a loja tem fontes, cores, título e
  * favicon próprios.
@@ -126,6 +126,8 @@ export interface StoreInformation {
   mapsUrl?: string;
   openingHours?: string;
   email?: string;
+  /** Telefone fixo, exibido no rodapé (ex.: "(27) 3063-8020"). */
+  phone?: string;
   whatsappNumber?: string;
   whatsappUrl?: string;
 }

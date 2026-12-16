@@ -2,7 +2,7 @@ import type { StoreInformation } from "../types.ts";
 import { IconWhatsApp } from "./Icons.tsx";
 
 export function StoreFooter({ information }: { information: StoreInformation }) {
-  const { street, city, postalCode, mapsUrl, openingHours, email, whatsappNumber, whatsappUrl } = information;
+  const { street, city, postalCode, mapsUrl, openingHours, email, phone, whatsappNumber, whatsappUrl } = information;
   const locality = [city, postalCode && `CEP ${postalCode}`].filter(Boolean).join(" · ");
   const address = (
     <>
@@ -35,7 +35,7 @@ export function StoreFooter({ information }: { information: StoreInformation }) 
           <h2>Horários de atendimento</h2>
           <p className="store-opening-hours">{openingHours ?? "A confirmar"}</p>
         </div>
-        {(whatsappUrl || email) && (
+        {(whatsappUrl || email || phone) && (
           <div className="store-footer-contact">
             <h2>Contato</h2>
             {whatsappUrl && (
@@ -45,6 +45,7 @@ export function StoreFooter({ information }: { information: StoreInformation }) 
                 </a>
               </p>
             )}
+            {phone && <p><a href={`tel:+55${phone.replace(/\D/g, "")}`}>Telefone: {phone}</a></p>}
             {email && <p><a href={`mailto:${email}`}>{email}</a></p>}
           </div>
         )}

@@ -1,3 +1,63 @@
+.stage[data-catalog="true"] .site-nav {
+  --catalog-nav-inset: clamp(24px, 4vw, 64px);
+  --catalog-nav-end: max(var(--catalog-nav-inset), env(safe-area-inset-right, 0px));
+  padding-inline-start: max(var(--catalog-nav-inset), env(safe-area-inset-left, 0px));
+  padding-inline-end: var(--catalog-nav-end);
+}
+
+.catalog-nav-toggle {
+  display: grid;
+  justify-self: end;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+  border-radius: 10px;
+  background: transparent;
+  pointer-events: auto;
+}
+
+.catalog-nav-toggle .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.stage[data-catalog="true"][data-mobile="true"] .site-nav .nav-links {
+  position: absolute;
+  inset: calc(100% + 8px) var(--catalog-nav-end) auto auto;
+  display: grid;
+  gap: 0;
+  width: min(220px, 80%);
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 12px;
+  background: inherit;
+  box-shadow: 0 10px 24px #0003;
+  font-size: 15px;
+  pointer-events: auto;
+}
+
+.stage[data-catalog="true"][data-mobile="true"] .site-nav .nav-links[hidden] {
+  display: none;
+}
+
+.stage[data-catalog="true"][data-mobile="true"] .nav-links > a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 12px;
+  border-radius: 6px;
+}
+
+.stage[data-catalog="true"][data-mobile="true"] .nav-links > a:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.stage[data-catalog="true"][data-mobile="true"] .nav-links > a::after {
+  display: none;
+}
+
 .stage[data-catalog="true"] .logo img {
   width: max(37px, 54 * var(--u));
   height: max(37px, 54 * var(--u));
