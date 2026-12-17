@@ -1,5 +1,8 @@
 import type { StoreConfig } from "../../loja/types.ts";
+import avatar from "./boneco-lmbike.png";
+import banner from "./banner-mtb.jpg";
 import logo from "./logo.webp";
+import alternateLogo from "./logo-claro.jpg";
 import absoluteAzul from "./bikes/absolute-azul.webp";
 import oggiHacker from "./bikes/oggi-oliva.webp";
 import oggiVelloce from "./bikes/oggi-cinza.webp";
@@ -20,17 +23,21 @@ const config: StoreConfig = {
   name: "LM Bike",
   tagline: "Oficina especializada e catálogo de bicicletas",
   logo,
+  alternateLogo,
   favicon: logo,
   lineName: "LM",
   locale: "pt-BR",
   currency: "BRL",
-  fonts: { sans: "Inter Tight", serif: "Newsreader" },
+  fonts: { sans: "Inter Tight", serif: "Newsreader", display: "Exo 2" },
   stage: { background: "#f7f4ef", ink: "#242022" },
   autoplay: { enabled: true, idleMs: 5000 },
   catalog: {
     url: "https://www.instagram.com/lmbike1/",
     label: "Consultar no Instagram",
+    banner,
     information: {
+      greeting: { message: "Fala, bikes!", avatar },
+      whatsappIconOnly: true,
       ...address,
       mapsUrl: `https://www.google.com/maps/search/?api=1&query=${mapQuery}`,
       email: "lmbikes2016@gmail.com",

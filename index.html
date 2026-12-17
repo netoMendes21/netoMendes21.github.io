@@ -24,7 +24,7 @@
         gap: 16px;
         padding: 24px;
         background: var(--store-bg, #f7f4ef);
-        color: #242022;
+        color: var(--store-ink, #242022);
         font: 1rem system-ui, sans-serif;
         text-align: center;
       }
@@ -51,6 +51,11 @@
           document.documentElement.dataset.store = storeSlug;
           document.documentElement.style.setProperty("--store-bg", catalogs[storeSlug][1]);
           window.storeLoadingName = catalogs[storeSlug][0];
+          if (storeSlug === "lmbike" && localStorage.getItem("lmbike-theme") === "dark") {
+            document.documentElement.style.setProperty("--store-bg", "#18171b");
+            document.documentElement.style.setProperty("--store-ink", "#f7f2ea");
+            document.querySelector('meta[name="theme-color"]').setAttribute("content", "#18171b");
+          }
         }
         var isPortfolio = /^\/(index\.html)?$/.test(location.pathname);
         if (isPortfolio && localStorage.getItem("portfolio-theme") === "light") {

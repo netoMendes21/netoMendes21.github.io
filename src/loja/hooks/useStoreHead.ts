@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import type { StoreConfig } from "../types.ts";
 
 function setMeta(name: string, content: string) {
@@ -34,6 +34,7 @@ export function loadStoreFonts(config: StoreConfig) {
     fontLink(config.fonts.sans, "wght@300;400;500;600;700"),
     fontLink(config.fonts.serif, "ital,wght@1,400"),
   ];
+  if (config.fonts.display) links.push(fontLink(config.fonts.display, "ital,wght@1,800"));
 
   const loaded = links.map(
     (link) =>
@@ -48,19 +49,23 @@ export function loadStoreFonts(config: StoreConfig) {
     Promise.allSettled([
       document.fonts.load(`700 64px "${config.fonts.sans}"`),
       document.fonts.load(`italic 400 64px "${config.fonts.serif}"`),
+      ...(config.fonts.display ? [document.fonts.load(`italic 800 64px "${config.fonts.display}"`)] : []),
     ]),
   );
 
   return { ready, cleanup: () => links.forEach((link) => link.remove()) };
 }
 
-export function useStoreHead(config: StoreConfig) {
+export function useStoreHead(config: StoreConfig, background: string) {
+  useLayoutEffect(() => {
+    setMeta("theme-color", background);
+    document.documentElement.style.background = background;
+  }, [background]);
+
   useEffect(() => {
     const first = config.models[0]?.palette;
     document.title = `${config.name} — ${config.tagline}`;
     setMeta("description", `${config.name}: ${config.tagline}.`);
-    setMeta("theme-color", config.stage.background);
-    document.documentElement.style.background = config.stage.background;
     document.documentElement.lang = config.locale;
 
     let icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');

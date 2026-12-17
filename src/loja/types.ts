@@ -90,6 +90,7 @@ interface StoreIdentity {
   tagline: string;
   /** Logo em imagem (opcional). Sem ela, o `name` aparece em texto. */
   logo?: string;
+  alternateLogo?: string;
   /** Ícone da aba (opcional). */
   favicon?: string;
   /** Nome da linha de bikes que antecede o modelo no título (ex.: "Fold"). */
@@ -99,7 +100,7 @@ interface StoreIdentity {
   currency: string;
 
   /** Fontes do Google Fonts. `serif` é usada em itálico nos destaques. */
-  fonts: { sans: string; serif: string };
+  fonts: { sans: string; serif: string; display?: string };
 
   /** Cores do cenário (fundo e texto). */
   stage: { background: string; ink: string };
@@ -116,10 +117,13 @@ interface StoreIdentity {
 export interface CatalogContact {
   url: string;
   label: string;
+  banner?: string;
   information?: StoreInformation;
 }
 
 export interface StoreInformation {
+  greeting?: { message: string; avatar: string };
+  whatsappIconOnly?: boolean;
   street?: string;
   city?: string;
   postalCode?: string;
