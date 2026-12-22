@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import type { StoreInformation } from "../types.ts";
+import type { CatalogBike, StoreInformation } from "../types.ts";
+import { whatsappPriceLink } from "../engine/whatsapp.ts";
 import { IconWhatsApp } from "./Icons.tsx";
 
 const GREETING_CONTROLS = [
@@ -96,8 +97,20 @@ function StoreGreeting({ avatar, message }: NonNullable<StoreInformation["greeti
   );
 }
 
-export function StoreFooter({ information }: { information: StoreInformation }) {
+export function StoreFooter({ information, hideUnconfirmedHours, priceModel, promotionMoney }: {
+  information: StoreInformation;
+  hideUnconfirmedHours?: boolean;
+  priceModel?: CatalogBike;
+  promotionMoney?: Intl.NumberFormat;
+}) {
   const { greeting, street, city, postalCode, mapsUrl, openingHours, email, phone, whatsappNumber, whatsappUrl, whatsappIconOnly } = information;
+  const hours = openingHours?.trim();
+  const hasConfirmedHours = Boolean(hours && hours.toLocaleLowerCase("pt-BR") !== "a confirmar");
+  const floatingWhatsAppUrl = whatsappUrl && priceModel ? whatsappPriceLink(whatsappUrl, priceModel, promotionMoney) : whatsappUrl;
+  const priceAction = promotionMoney && priceModel?.offer ? "Consultar oferta" : "Consultar preço";
+  const whatsAppLabel = priceModel
+    ? `${priceAction} de ${priceModel.brand} ${priceModel.name} no WhatsApp`
+    : whatsappIconOnly ? "Contato pelo WhatsApp" : "Tire suas dúvidas pelo WhatsApp";
   const locality = [city, postalCode && `CEP ${postalCode}`].filter(Boolean).join(" · ");
   const address = (
     <>
@@ -109,7 +122,7 @@ export function StoreFooter({ information }: { information: StoreInformation }) 
     <>
       {!whatsappIconOnly && (
         <span className="store-whatsapp-label">
-          Tire suas dúvidas
+          {promotionMoney && priceModel ? priceAction : "Tire suas dúvidas"}
           {!whatsappUrl && <small>WhatsApp a confirmar</small>}
         </span>
       )}
@@ -128,10 +141,12 @@ export function StoreFooter({ information }: { information: StoreInformation }) 
             </address>
           ) : <p>A confirmar</p>}
         </div>
-        <div>
-          <h2>Horários de atendimento</h2>
-          <p className="store-opening-hours">{openingHours ?? "A confirmar"}</p>
-        </div>
+        {(!hideUnconfirmedHours || hasConfirmedHours) && (
+          <div>
+            <h2>Horários de atendimento</h2>
+            <p className="store-opening-hours">{hours || "A confirmar"}</p>
+          </div>
+        )}
         {(whatsappUrl || email || phone) && (
           <div className="store-footer-contact">
             <h2>Contato</h2>
@@ -148,8 +163,8 @@ export function StoreFooter({ information }: { information: StoreInformation }) 
         )}
       </footer>
       {greeting && <StoreGreeting {...greeting} />}
-      {whatsappUrl ? (
-        <a className="store-whatsapp-float" href={whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label={whatsappIconOnly ? "Contato pelo WhatsApp" : "Tire suas dúvidas pelo WhatsApp"}>
+      {floatingWhatsAppUrl ? (
+        <a className="store-whatsapp-float" href={floatingWhatsAppUrl} target="_blank" rel="noopener noreferrer" aria-label={whatsAppLabel}>
           {whatsappContent}
         </a>
       ) : <div className="store-whatsapp-float">{whatsappContent}</div>}

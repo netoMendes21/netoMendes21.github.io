@@ -552,7 +552,7 @@ html[data-store="lmbike"]::-webkit-scrollbar {
 
 .store-footer {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
   gap: 18px clamp(16px, 2.3vw, 32px);
   padding: 22px max(clamp(16px, 4.5vw, 64px), calc((100% - 1180px) / 2)) 26px;
   border-top: 1px solid #524750;

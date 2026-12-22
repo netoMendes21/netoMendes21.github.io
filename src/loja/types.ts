@@ -118,6 +118,7 @@ export interface CatalogContact {
   url: string;
   label: string;
   banner?: string;
+  promotion?: { heading: string; emphasis: string; notice: string; avatar?: string; avatarSpeech?: string; deliveryNotice?: string; deliveryHighlight?: string; deliveryImage?: string };
   information?: StoreInformation;
 }
 
@@ -141,6 +142,7 @@ export interface CatalogBike extends Omit<BikeModel, "price"> {
   category: string;
   description: string;
   specs: { label: string; value: string }[];
+  offer?: { originalPrice: number; salePrice: number };
 }
 
 export interface ConfigurableStore extends StoreIdentity {

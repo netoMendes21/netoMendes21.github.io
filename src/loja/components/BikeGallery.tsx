@@ -2,17 +2,19 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { motion } from "motion/react";
 import type { CatalogBike, CatalogContact } from "../types.ts";
 import { BikeReveal } from "./BikeReveal.tsx";
-import { CatalogModelContent } from "./CatalogDetails.tsx";
-import { IconClose, IconInstagram } from "./Icons.tsx";
+import { CatalogModelContent, CatalogOfferPrice } from "./CatalogDetails.tsx";
+import { IconClose, IconDelivery, IconInstagram, IconRight } from "./Icons.tsx";
 import "./bike-gallery.css";
 
 interface BikeGalleryProps {
   models: readonly CatalogBike[];
   contact: CatalogContact;
+  money: Intl.NumberFormat;
   reduced: boolean;
 }
 
-export function BikeGallery({ models, contact, reduced }: BikeGalleryProps) {
+export function BikeGallery({ models, contact, money, reduced }: BikeGalleryProps) {
+  const promotion = contact.promotion;
   const [brand, setBrand] = useState<string | null>(null);
   const [preview, setPreview] = useState<CatalogBike | null>(null);
   const galleryRef = useRef<HTMLElement>(null);
@@ -54,6 +56,7 @@ export function BikeGallery({ models, contact, reduced }: BikeGalleryProps) {
     <section
       className="bike-gallery"
       id="galeria"
+      data-promotion={Boolean(contact.promotion) || undefined}
       ref={galleryRef}
       aria-labelledby="gallery-title"
       onKeyDown={(event) => {
@@ -62,7 +65,44 @@ export function BikeGallery({ models, contact, reduced }: BikeGalleryProps) {
         }
       }}
     >
-      <h2 id="gallery-title">Galeria de <em>bikes</em></h2>
+      {promotion?.deliveryNotice && (
+        <p className="bike-gallery-service">
+          <span className="bike-gallery-service-track">
+            {["original", "repeat"].map((item) => (
+              <span key={item} className={`bike-gallery-service-item${item === "repeat" ? " bike-gallery-service-repeat" : ""}`} aria-hidden={item === "repeat" || undefined}>
+                {promotion.deliveryImage ? (
+                  <span className="bike-gallery-delivery-vehicle" aria-hidden="true" style={{ "--delivery-vehicle-image": `url("${promotion.deliveryImage}")` } as CSSProperties}>
+                    <span className="bike-gallery-delivery-dust">
+                      <span /><span /><span />
+                    </span>
+                    <img className="bike-gallery-service-image" src={promotion.deliveryImage} alt="" width={360} height={240} loading="lazy" decoding="async" />
+                    <span className="bike-gallery-delivery-wheel bike-gallery-delivery-wheel-front"><span /></span>
+                    <span className="bike-gallery-delivery-wheel bike-gallery-delivery-wheel-rear"><span /></span>
+                  </span>
+                ) : <IconDelivery />}
+                <span>
+                  {promotion.deliveryNotice}
+                  {promotion.deliveryHighlight && <> <strong className="bike-gallery-service-highlight">{promotion.deliveryHighlight}</strong></>}
+                </span>
+              </span>
+            ))}
+          </span>
+        </p>
+      )}
+      {contact.promotion ? (
+        <header className="bike-gallery-campaign">
+          <div className="bike-gallery-campaign-copy">
+            <h2 id="gallery-title">{contact.promotion.heading} <em>{contact.promotion.emphasis}</em></h2>
+            <p className="bike-gallery-campaign-note">{contact.promotion.notice}</p>
+          </div>
+          {contact.promotion.avatar && (
+            <span className="bike-gallery-mascot-wrap">
+              {contact.promotion.avatarSpeech && <span className="bike-gallery-mascot-speech">{contact.promotion.avatarSpeech}</span>}
+              <img className="bike-gallery-mascot" src={contact.promotion.avatar} alt="Mascote ciclista" width={640} height={640} loading="lazy" decoding="async" />
+            </span>
+          )}
+        </header>
+      ) : <h2 id="gallery-title">Galeria de <em>bikes</em></h2>}
       <div className="bike-gallery-filters" role="group" aria-label="Filtrar por marca">
         {[null, ...brands.keys()].map((option) => (
           <button
@@ -100,8 +140,11 @@ export function BikeGallery({ models, contact, reduced }: BikeGalleryProps) {
             <button
               className="bike-gallery-card"
               type="button"
-              aria-label={`Ver ficha técnica de ${model.brand} ${model.name}`}
+              aria-label={model.offer
+                ? `Ver oferta de ${model.brand} ${model.name}, ${money.format(model.offer.salePrice)}, preço ilustrativo`
+                : `Ver ficha técnica de ${model.brand} ${model.name}`}
               aria-haspopup="dialog"
+              style={model.offer ? { "--catalog-model-highlight": model.palette.surface } as CSSProperties : undefined}
               onClick={(event) => {
                 previewTrigger.current = event.currentTarget;
                 previewScroll.current = window.scrollY;
@@ -109,6 +152,9 @@ export function BikeGallery({ models, contact, reduced }: BikeGalleryProps) {
               }}
             >
               <span className="bike-gallery-photo">
+                {model.offer && (
+                  <span className="bike-gallery-discount">−{Math.round(100 * (1 - model.offer.salePrice / model.offer.originalPrice))}%</span>
+                )}
                 <BikeReveal reduced={reduced} />
                 <img src={model.image} alt="" loading="lazy" decoding="async" />
               </span>
@@ -117,6 +163,12 @@ export function BikeGallery({ models, contact, reduced }: BikeGalleryProps) {
                 "--catalog-model-highlight": model.palette.surface,
               } as CSSProperties}>{model.brand} <em>{model.name}</em></span>
               <span className="bike-gallery-category">{model.category}</span>
+              {model.offer && (
+                <span className="bike-gallery-offer">
+                  <CatalogOfferPrice offer={model.offer} money={money} />
+                  <span className="bike-gallery-offer-action">Ver oferta <IconRight /></span>
+                </span>
+              )}
             </button>
           </motion.li>
         ))}
@@ -153,6 +205,7 @@ export function BikeGallery({ models, contact, reduced }: BikeGalleryProps) {
                 <CatalogModelContent
                   model={preview}
                   contact={contact}
+                  money={money}
                   contactIcon={<IconInstagram />}
                   titleId="gallery-catalog-title"
                 />

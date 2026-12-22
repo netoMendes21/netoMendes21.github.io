@@ -30,11 +30,12 @@ function letterFavicon(letter: string, background: string, color: string) {
  * favicon e fontes. Retorna uma Promise que resolve quando as fontes carregam.
  */
 export function loadStoreFonts(config: StoreConfig) {
-  const links = [
-    fontLink(config.fonts.sans, "wght@300;400;500;600;700"),
-    fontLink(config.fonts.serif, "ital,wght@1,400"),
-  ];
-  if (config.fonts.display) links.push(fontLink(config.fonts.display, "ital,wght@1,800"));
+  const { sans, serif, display } = config.fonts;
+  const unifiedFamily = sans === serif && sans === display;
+  const links = unifiedFamily
+    ? [fontLink(sans, "ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,800")]
+    : [fontLink(sans, "wght@300;400;500;600;700"), fontLink(serif, "ital,wght@1,400")];
+  if (display && !unifiedFamily) links.push(fontLink(display, "ital,wght@1,800"));
 
   const loaded = links.map(
     (link) =>

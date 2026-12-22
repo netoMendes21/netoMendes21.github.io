@@ -23,6 +23,21 @@ export const IconRight = () => (
   </Icon>
 );
 
+export const IconChevron = ({ direction }: { direction: "left" | "right" }) => (
+  <Icon>
+    <path d={direction === "left" ? "m15 5-7 7 7 7" : "m9 5 7 7-7 7"} />
+  </Icon>
+);
+
+export const IconDelivery = () => (
+  <Icon>
+    <path d="M3 5h12v12H6m9-9h4l3 4v5h-2m-5 0h-4" />
+    <circle cx="8.5" cy="17.5" r="2.5" />
+    <circle cx="17.5" cy="17.5" r="2.5" />
+    <path d="M3 9h5m-7 4h7" />
+  </Icon>
+);
+
 export const IconPlus = () => (
   <Icon>
     <path d="M12 4v16M4 12h16" />

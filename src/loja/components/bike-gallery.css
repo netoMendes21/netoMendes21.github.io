@@ -1,5 +1,6 @@
 .bike-gallery {
-  padding-block: clamp(44px, 6vw, 84px);
+  --gallery-pad-block: clamp(44px, 6vw, 84px);
+  padding-block: var(--gallery-pad-block);
   padding-inline: max(clamp(24px, 4.5vw, 64px), calc((100% - 1180px) / 2));
   border-block-start: 1px solid var(--contact-border);
   background: var(--stage);
@@ -7,11 +8,13 @@
 }
 
 .bike-gallery > h2,
+.bike-gallery-campaign-copy > h2,
 .bike-gallery > p {
   margin: 0;
 }
 
-.bike-gallery > h2 {
+.bike-gallery > h2,
+.bike-gallery-campaign-copy > h2 {
   font-size: clamp(2.15rem, 5vw, 4.25rem);
   font-weight: 700;
   letter-spacing: -0.045em;
@@ -19,6 +22,7 @@
 }
 
 .bike-gallery > h2 em,
+.bike-gallery-campaign-copy > h2 em,
 .bike-gallery-model em {
   font-family: var(--font-serif);
   font-weight: 500;
@@ -135,7 +139,7 @@
   line-height: 1.4;
 }
 
-html[data-store="lmbike"]:has(.bike-gallery-dialog[open]) {
+html:is([data-store="lmbike"], [data-store="zebike"]):has(.bike-gallery-dialog[open]) {
   overflow: hidden;
 }
 
