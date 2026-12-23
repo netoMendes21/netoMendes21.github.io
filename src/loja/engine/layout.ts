@@ -33,18 +33,20 @@ export interface StageLayout {
 /** Proporção padrão das imagens de bike (largura / altura). */
 export const BIKE_ASPECT = 986 / 666;
 
-export function measureStage(vw: number, vh: number): StageLayout {
+/**
+ * `emphasis` amplia a bike central da vitrine (1 = tamanho padrão).
+ * `desktopGap` é o espaço entre as bikes no computador, em unidades do quadro.
+ */
+export function measureStage(vw: number, vh: number, emphasis = 1, desktopGap = 34): StageLayout {
   const mobile = vw < 820 || vw / vh < 0.9;
-  const unit = mobile
-    ? Math.min(vw / 390, vh / 844)
-    : Math.min(vw / 1440, vh / 956);
+  const unit = mobile ? Math.min(vw / 390, vh / 844) : Math.min(vw / 1440, vh / 956);
   const frameX = (vw - (mobile ? 390 : 1440) * unit) / 2;
   const frameY = mobile ? 0 : (vh - 956 * unit) / 2;
   const Y = (y: number) => frameY + y * unit;
 
-  const centerWidth = (mobile ? 300 : 394) * unit;
+  const centerWidth = (mobile ? 300 * Math.min(emphasis, 1.12) : 394 * emphasis) * unit;
   const sideWidth = (mobile ? 200 : 300) * unit;
-  const gap = (mobile ? 14 : 34) * unit;
+  const gap = (mobile ? 14 : desktopGap) * unit;
   const pillWidth = (mobile ? 156 : 253) * unit;
   const openWidth = mobile ? vw : frameX + 602 * unit;
   const openBikeWidth = mobile ? Math.min(330 * unit, vw * 0.84) : 640 * unit;

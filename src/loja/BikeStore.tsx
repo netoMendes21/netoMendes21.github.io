@@ -29,15 +29,33 @@ import {
   out4,
   wrap,
 } from "./engine/math.ts";
+import { modelAccentStyle } from "./engine/model.ts";
+import { useActiveSection } from "./hooks/useActiveSection.ts";
+import { useAutoHideNav } from "./hooks/useAutoHideNav.ts";
 import { useBag } from "./hooks/useBag.ts";
+import { useReveal } from "./hooks/useReveal.ts";
 import { loadStoreFonts, useStoreHead } from "./hooks/useStoreHead.ts";
+import { useStoreTheme } from "./hooks/useStoreTheme.ts";
 import { Configurator, openItemVariants } from "./components/Configurator.tsx";
 import { CatalogDetails } from "./components/CatalogDetails.tsx";
 import { BagDrawer } from "./components/BagDrawer.tsx";
 import { BikeGallery } from "./components/BikeGallery.tsx";
+import { HeroOffer } from "./components/HeroOffer.tsx";
+import { ModelArrow } from "./components/ModelArrow.tsx";
+import { RollingBike, type RollingBikeHandle } from "./components/RollingBike.tsx";
+import { StoreCatalogSections } from "./components/StoreCatalogSections.tsx";
 import { Overlay } from "./components/Overlay.tsx";
 import { StoreFooter } from "./components/StoreInformation.tsx";
-import { IconBag, IconChevron, IconClose, IconInstagram, IconLeft, IconMenu, IconMoon, IconPlus, IconRight, IconSun } from "./components/Icons.tsx";
+import {
+  IconBag,
+  IconClose,
+  IconInstagram,
+  IconMenu,
+  IconMoon,
+  IconPlus,
+  IconRight,
+  IconSun,
+} from "./components/Icons.tsx";
 import "./store.css";
 
 type Phase = "lineup" | "opening" | "open" | "closing";
@@ -74,6 +92,13 @@ function preloadImage(src: string) {
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const CATALOG_NAV_BREAKPOINT = 520;
+/** Seções da Zé Bike, na ordem em que aparecem na página. */
+const ZEBIKE_SECTIONS = [
+  ["bicicletas", "Bicicletas"],
+  ["produtos", "Produtos"],
+  ["servicos", "Serviços"],
+] as const;
+const ZEBIKE_SECTION_IDS = ZEBIKE_SECTIONS.map(([id]) => id);
 
 interface BikeStoreProps {
   config: StoreConfig;
@@ -86,36 +111,22 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
   const isLmBike = storeSlug === "lmbike";
   const isZeBike = storeSlug === "zebike";
   const hasGallery = isLmBike || isZeBike;
-  const themeKey = `${storeSlug}-theme`;
+  const bikeEmphasis = isZeBike ? 1.32 : 1;
+  const bikeGap = isZeBike ? 90 : undefined;
   const navBreakpoint = isZeBike ? 760 : CATALOG_NAV_BREAKPOINT;
   const isCatalog = Boolean(catalog);
   const information = catalog?.information;
-  const storeNameSuffix = config.name.startsWith(`${lineName} `) ? config.name.slice(lineName.length + 1) : "";
+  const storeNameSuffix = config.name.startsWith(`${lineName} `)
+    ? config.name.slice(lineName.length + 1)
+    : "";
   const count = models.length;
   const reduced = useReducedMotion() ?? false;
   const reducedRef = useRef(reduced);
   reducedRef.current = reduced;
 
-  const [darkTheme, setDarkTheme] = useState(() => {
-    if (!hasGallery) return false;
-    try {
-      return window.localStorage.getItem(themeKey) === "dark";
-    } catch {
-      return false;
-    }
-  });
+  const [darkTheme, toggleTheme] = useStoreTheme(storeSlug, hasGallery);
   const storeBackground = darkTheme ? (isZeBike ? "#101724" : "#18171b") : config.stage.background;
   useStoreHead(config, storeBackground);
-
-  function toggleTheme() {
-    const nextDark = !darkTheme;
-    setDarkTheme(nextDark);
-    try {
-      window.localStorage.setItem(themeKey, nextDark ? "dark" : "light");
-    } catch {
-      // O tema continua alternando quando o armazenamento está indisponível.
-    }
-  }
 
   const money = useMemo(
     () =>
@@ -129,7 +140,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
 
   // ---------------------------------------------------------------- estado
   const [layout, setLayout] = useState<StageLayout>(() =>
-    measureStage(window.innerWidth, window.innerHeight),
+    measureStage(window.innerWidth, window.innerHeight, bikeEmphasis, bikeGap),
   );
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
@@ -169,13 +180,16 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
   const wheelState = useRef({ lastTime: -Infinity, lastStep: -Infinity, average: 0 });
 
   // ---------------------------------------------------- valores animados
-  const position = useMotionValue(initialIndex);
+  // Na Zé Bike a fileira chega rodando: começa um modelo adiante e freia no primeiro.
+  const rollsIn = isZeBike && !reduced;
+  const position = useMotionValue(initialIndex + (rollsIn ? 1 : 0));
   const intro = useMotionValue(reduced || isCatalog ? 1 : 0);
   const panelOpacity = useMotionValue(1);
   const openProgress = useMotionValue(0);
   const settle = useMotionValue(1);
 
   // ------------------------------------------------------------- elementos
+  const storeRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -189,6 +203,12 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
   const bagLinkRef = useRef<HTMLAnchorElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
   const bikeRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const rollRefs = useRef<(RollingBikeHandle | null)[]>([]);
+
+  useReveal(storeRef, isZeBike && !reduced);
+
+  const activeSection = useActiveSection(ZEBIKE_SECTION_IDS, isZeBike);
+  const navHidden = useAutoHideNav(navRef, isZeBike);
 
   const run = useCallback(
     (value: MotionValue<number>, to: number, duration: number, ease: Easing) => {
@@ -232,7 +252,9 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
     pill.style.top = `${lerp(L.pill.y + lift, 0, openEase)}px`;
     pill.style.width = `${lerp(L.pill.w, L.panel.w, openEase) + (L.mobile ? 0 : overshoot)}px`;
     pill.style.height = `${lerp(L.pill.h, L.panel.h, openEase) + (L.mobile ? overshoot / 2 : 0)}px`;
-    pill.style.borderRadius = radii.map((target) => `${lerp(radius, target, openEase)}px`).join(" ");
+    pill.style.borderRadius = radii
+      .map((target) => `${lerp(radius, target, openEase)}px`)
+      .join(" ");
     pill.style.opacity = String(panelValue * pillIntro);
 
     if (pillCopy) {
@@ -256,11 +278,13 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
     const current = activeRef.current;
     const bikeOpen = inOut3(open);
     const pos = position.get();
+    if (isZeBike) stageRef.current?.style.setProperty("--road-offset", `${-pos * L.firstStep}px`);
     bikeRefs.current.forEach((bike, index) => {
       if (!bike) return;
       const offset = wrap(index - pos + count / 2, count) - count / 2;
       const distance = Math.abs(offset);
-      const spread = distance <= 1 ? L.firstStep * distance : L.firstStep + L.nextStep * (distance - 1);
+      const spread =
+        distance <= 1 ? L.firstStep * distance : L.firstStep + L.nextStep * (distance - 1);
       const blend = Math.min(1, distance);
       const isCurrent = index === current;
       const appear = out4(clamp(introValue * 1.6 - ((offset + count / 2) / count) * 0.6));
@@ -280,16 +304,19 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
       bike.style.zIndex = isCurrent ? "4" : "2";
       bike.style.opacity = String(appear * edgeOpacity * (isCurrent ? 1 : 1 - clamp(open * 2.2)));
       bike.classList.toggle("is-active", isCurrent && distance < 0.5);
+      // Uma volta completa da roda por modelo: parada, a foto fica como a original.
+      rollRefs.current[index]?.roll(-360 * (pos + (isCurrent && !L.mobile ? bikeOpen : 0)));
     });
   }, [activeRef, count, intro, isZeBike, openProgress, panelOpacity, position, settle]);
 
   useEffect(() => {
     let frame = 0;
     const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(() => {
-        frame = 0;
-        draw();
-      });
+      if (!frame)
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          draw();
+        });
     };
     const stops = [position, intro, panelOpacity, openProgress, settle].map((value) =>
       value.on("change", schedule),
@@ -308,7 +335,11 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
     if (isCatalog && surface) {
       const measure = () => {
         const { clientWidth: width, clientHeight: height } = surface;
-        setLayout((current) => current.vw === width && current.vh === height ? current : measureStage(width, height));
+        setLayout((current) =>
+          current.vw === width && current.vh === height
+            ? current
+            : measureStage(width, height, bikeEmphasis, bikeGap),
+        );
         if (width >= navBreakpoint) setNavOpen(false);
       };
       measure();
@@ -316,10 +347,11 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
       observer.observe(surface);
       return () => observer.disconnect();
     }
-    const onResize = () => setLayout(measureStage(window.innerWidth, window.innerHeight));
+    const onResize = () =>
+      setLayout(measureStage(window.innerWidth, window.innerHeight, bikeEmphasis, bikeGap));
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
-  }, [isCatalog, isLmBike, navBreakpoint]);
+  }, [bikeEmphasis, bikeGap, isCatalog, isLmBike, navBreakpoint]);
 
   const closeNavMenu = useCallback(() => {
     setNavOpen(false);
@@ -330,7 +362,8 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
     if (!navOpen) return;
 
     const onPointerDown = (event: PointerEvent) => {
-      if (event.target instanceof Node && !navRef.current?.contains(event.target)) setNavOpen(false);
+      if (event.target instanceof Node && !navRef.current?.contains(event.target))
+        setNavOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
@@ -347,13 +380,22 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
   }, [closeNavMenu, navOpen]);
 
   const imageRadius = layout.mobile && layout.vw <= 490 ? 1 : 2;
-  const nearbyImages = useMemo(() => new Set(
-    Array.from({ length: imageRadius * 2 + 1 }, (_, i) => wrap(activeIndex + i - imageRadius, count)),
-  ), [activeIndex, count, imageRadius]);
+  const nearbyImages = useMemo(
+    () =>
+      new Set(
+        Array.from({ length: imageRadius * 2 + 1 }, (_, i) =>
+          wrap(activeIndex + i - imageRadius, count),
+        ),
+      ),
+    [activeIndex, count, imageRadius],
+  );
 
   useEffect(() => {
     if (isCatalog) setRequestedImages((loaded) => new Set([...loaded, ...nearbyImages]));
   }, [isCatalog, nearbyImages]);
+
+  const imageRequested = (index: number) =>
+    !isCatalog || nearbyImages.has(index) || requestedImages.has(index);
 
   // ------------------------------------------------------------ navegação
   const updateModel = useCallback(
@@ -364,14 +406,34 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
     [parts, setActiveIndex, setSelections],
   );
 
+  /** Ao frear, o peso da bike vai para a roda da frente e volta. */
+  const brake = useCallback(
+    (index: number, delta: number, delay: number) => {
+      if (!isZeBike || reducedRef.current || !delta) return;
+      const forward = delta < 0;
+      const lean = forward ? 1 : -1;
+      bikeRefs.current[index]?.querySelector(".bike-float")?.animate(
+        [0, 1.5, -0.45, 0].map((angle, step) => ({
+          offset: [0, 0.34, 0.7, 1][step],
+          transform: `rotate(${angle * lean}deg)`,
+          transformOrigin: forward ? "79% 99%" : "21% 99%",
+          easing: "ease-in-out",
+        })),
+        { duration: 620, delay },
+      );
+    },
+    [isZeBike],
+  );
+
   const moveTo = useCallback(
     async (target: number, duration: number, ease: Easing) => {
       const index = wrap(Math.round(target), count);
       if (index !== activeRef.current) updateModel(index);
+      brake(index, target - position.get(), duration * 1000 * 0.72);
       await run(position, target, duration, ease);
       position.jump(index);
     },
-    [activeRef, count, position, run, updateModel],
+    [activeRef, brake, count, position, run, updateModel],
   );
 
   const actions = useRef({
@@ -408,21 +470,25 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
   };
 
   actions.current.switchBike = async (delta: number) => {
-    if (!delta || !introDoneRef.current || phaseRef.current !== "lineup" || dialogOpenRef.current) return;
+    if (!delta || !introDoneRef.current || phaseRef.current !== "lineup" || dialogOpenRef.current)
+      return;
     if (switchingRef.current || gestureRef.current?.dragging) {
       queuedSwitch.current = { delta };
       return;
     }
     gestureRef.current = null;
     setSwitching(true);
-    await run(panelOpacity, 0, 0.3, linear);
+    // Sem cápsula visível (Zé Bike) não há o que apagar: a bike sai na hora.
+    const fade = isZeBike ? 0 : 0.3;
+    await run(panelOpacity, 0, fade, linear);
     await moveTo(activeRef.current + delta, Math.min(1.4, 0.75 + 0.25 * Math.abs(delta)), inOut3);
-    await run(panelOpacity, 1, 0.3, linear);
+    await run(panelOpacity, 1, fade, linear);
     actions.current.finishSwitch();
   };
 
   actions.current.openConfiguration = async () => {
-    if (phaseRef.current !== "lineup" || !introDoneRef.current || gestureRef.current?.dragging) return;
+    if (phaseRef.current !== "lineup" || !introDoneRef.current || gestureRef.current?.dragging)
+      return;
     if (switchingRef.current) {
       queuedOpen.current = true;
       return;
@@ -443,7 +509,7 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
     const id = ++transitionRef.current;
     settle.jump(1);
     setPhase("closing");
-    await run(openProgress, 0, 0.85, out3);
+    await run(openProgress, 0, isZeBike ? 0.5 : 0.85, out3);
     if (transitionRef.current !== id) return;
     setPhase("lineup");
     lastInput.current = performance.now();
@@ -559,6 +625,26 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
     };
   }, [config, intro, isCatalog, models, run, setIntroDone]);
 
+  useEffect(() => {
+    if (!rollsIn) return;
+    let cancelled = false;
+    setSwitching(true);
+    (async () => {
+      await Promise.race([
+        Promise.allSettled([preloadImage(models[0].image), preloadImage(models[1].image)]),
+        wait(1800),
+      ]);
+      if (cancelled) return;
+      brake(0, -1, 900);
+      await run(position, 0, 1.35, out3);
+      if (!cancelled) actions.current.finishSwitch();
+    })();
+    return () => {
+      cancelled = true;
+      position.stop();
+    };
+  }, [brake, models, position, rollsIn, run, setSwitching]);
+
   // ---------------------------------------- roda do mouse, arraste, teclado
   useEffect(() => {
     const stage = stageRef.current;
@@ -566,7 +652,13 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
 
     const onWheel = (event: WheelEvent) => {
       lastInput.current = performance.now();
-      if (event.ctrlKey || phaseRef.current !== "lineup" || !introDoneRef.current || dialogOpenRef.current) return;
+      if (
+        event.ctrlKey ||
+        phaseRef.current !== "lineup" ||
+        !introDoneRef.current ||
+        dialogOpenRef.current
+      )
+        return;
       if (isCatalog && Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
       event.preventDefault();
       const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
@@ -574,7 +666,8 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
       const now = lastInput.current;
       const state = wheelState.current;
       const quiet = now - state.lastTime > 220;
-      const canRearm = !switchingRef.current || (now - state.lastStep >= 350 && !queuedSwitch.current);
+      const canRearm =
+        !switchingRef.current || (now - state.lastStep >= 350 && !queuedSwitch.current);
       const fresh = magnitude >= 60 || magnitude > 1.6 * state.average + 3;
       state.average = quiet ? magnitude : 0.6 * state.average + 0.4 * magnitude;
       state.lastTime = now;
@@ -638,7 +731,9 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
       const velocity = now - drag.lastTime > 80 ? 0 : drag.velocity;
       const projected = Math.round(position.get() - (velocity * 150) / layoutRef.current.firstStep);
       const target =
-        event.type === "pointercancel" ? drag.start : clamp(projected, drag.start - 1, drag.start + 1);
+        event.type === "pointercancel"
+          ? drag.start
+          : clamp(projected, drag.start - 1, drag.start + 1);
       setSwitching(true);
       await Promise.all([drag.fade, moveTo(target, 0.65, out3)]);
       await run(panelOpacity, 1, 0.3, linear);
@@ -647,11 +742,21 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
 
     const onKeyDown = (event: KeyboardEvent) => {
       lastInput.current = performance.now();
-      if (dialogOpenRef.current || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (
+        dialogOpenRef.current ||
+        event.defaultPrevented ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey
+      )
+        return;
       if (event.key === "Escape" && phaseRef.current !== "lineup") {
         event.preventDefault();
         actions.current.closeConfiguration();
-      } else if (phaseRef.current === "lineup" && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+      } else if (
+        phaseRef.current === "lineup" &&
+        (event.key === "ArrowLeft" || event.key === "ArrowRight")
+      ) {
         if ((event.target as Element).closest?.('[role="tablist"]')) return;
         event.preventDefault();
         actions.current.switchBike(event.key === "ArrowLeft" ? -1 : 1);
@@ -675,11 +780,16 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
       if (isCatalog) setCarouselHover(false);
       else lastInput.current = performance.now();
     };
-    const observer = isCatalog ? new IntersectionObserver(([entry]) => {
-      stageVisible.current = entry.intersectionRatio >= 0.5;
-      if (isZeBike) setStageInView(stageVisible.current);
-      if (stageVisible.current) lastInput.current = performance.now();
-    }, { threshold: 0.5 }) : null;
+    const observer = isCatalog
+      ? new IntersectionObserver(
+          ([entry]) => {
+            stageVisible.current = entry.intersectionRatio >= 0.5;
+            if (isZeBike) setStageInView(stageVisible.current);
+            if (stageVisible.current) lastInput.current = performance.now();
+          },
+          { threshold: 0.5 },
+        )
+      : null;
     observer?.observe(stage);
 
     stage.addEventListener("wheel", onWheel, { passive: false });
@@ -703,7 +813,19 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
       window.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [activeRef, introDoneRef, isCatalog, isZeBike, moveTo, panelOpacity, phaseRef, position, run, setSwitching, switchingRef]);
+  }, [
+    activeRef,
+    introDoneRef,
+    isCatalog,
+    isZeBike,
+    moveTo,
+    panelOpacity,
+    phaseRef,
+    position,
+    run,
+    setSwitching,
+    switchingRef,
+  ]);
 
   // ---------------------------------------------------- troca automática
   useEffect(() => {
@@ -718,23 +840,29 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
         !gestureRef.current &&
         !document.hidden &&
         !dialogOpenRef.current &&
-        (!isCatalog || (!mouseOnCarousel.current && !stageTouches.current.size && stageVisible.current)) &&
+        (!isCatalog ||
+          (!mouseOnCarousel.current && !stageTouches.current.size && stageVisible.current)) &&
         performance.now() - lastInput.current >= autoplay.idleMs
       ) {
-        actions.current.switchBike(1);
+        // As bikes da Zé Bike rodam: na troca automática elas andam para a frente.
+        actions.current.switchBike(isZeBike ? -1 : 1);
       }
     }, 50);
     return () => clearInterval(timer);
-  }, [config.autoplay, introDoneRef, isCatalog, phaseRef, reduced, switchingRef]);
+  }, [config.autoplay, introDoneRef, isCatalog, isZeBike, phaseRef, reduced, switchingRef]);
 
   // ---------------------------------------------------------- render
   const model = models[activeIndex];
   const catalogModel = "brand" in model ? model : undefined;
   const titlePrefix = catalogModel?.brand ?? lineName;
-  const label = `${titlePrefix} ${model.name}`;
+  const modelLabel = (item: (typeof models)[number]) =>
+    `${"brand" in item ? item.brand : lineName} ${item.name}`;
+  const label = modelLabel(model);
   const mark = lineName.charAt(0).toUpperCase();
   const price = "price" in model ? money.format(model.price) : "Sob consulta";
   const opened = phase !== "lineup";
+  /** Já falso durante o fechamento, para a vitrine voltar sem esperar a bike. */
+  const sheetOpen = phase === "opening" || phase === "open";
   const locked = phase !== "lineup" || switching || dragging || !introDone;
   const openState = phase === "closing" ? "leaving" : "shown";
   const openVariants = (index: number) => openItemVariants("y", 16 * layout.unit, index, reduced);
@@ -743,7 +871,10 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
     "--u": `${layout.unit}px`,
     "--frame-x": `${layout.frameX}px`,
     "--frame-y": `${layout.frameY}px`,
-    "--lineup-image-top": isLmBike ? `${layout.centerBottom - layout.centerWidth / BIKE_ASPECT}px` : undefined,
+    "--lineup-image-top": isLmBike
+      ? `${layout.centerBottom - layout.centerWidth / BIKE_ASPECT}px`
+      : undefined,
+    "--road-step": isZeBike ? `${layout.firstStep}px` : undefined,
     "--lineup-image-bottom": isZeBike ? `${layout.centerBottom}px` : undefined,
     "--lineup-content-bottom": isLmBike
       ? `${Math.max(layout.centerBottom, layout.pill.y + layout.pillCopy.addY + layout.pillCopy.addSize)}px`
@@ -758,141 +889,127 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
     "--accent": model.palette.accent,
     "--font-sans": `"${config.fonts.sans}", "Inter Tight", Arial, sans-serif`,
     "--font-serif": `"${config.fonts.serif}", Georgia, serif`,
-    "--font-display": config.fonts.display ? `"${config.fonts.display}", var(--font-sans)` : undefined,
+    "--font-display": config.fonts.display
+      ? `"${config.fonts.display}", var(--font-sans)`
+      : undefined,
   } as CSSProperties;
 
   const closeBag = useCallback(() => setBagOpen(false), []);
   const closeAbout = useCallback(() => setAboutOpen(false), []);
   const LineupHeading = isCatalog ? "h2" : "h1";
+  const showLineup = () => {
+    queuedOpen.current = false;
+    actions.current.closeConfiguration();
+  };
   const previousModel = (
-    <motion.button
-      className="arrow"
-      type="button"
-      aria-label="Modelo anterior"
+    <ModelArrow
+      direction="left"
+      chevron={isZeBike}
+      reduced={reduced}
       onClick={() => actions.current.switchBike(-1)}
-      whileHover={reduced ? undefined : { scale: 1.08 }}
-      whileTap={reduced ? undefined : { scale: 0.92 }}
-    >
-      {isZeBike ? <IconChevron direction="left" /> : <IconLeft />}
-    </motion.button>
+    />
   );
   const nextModel = (
-    <motion.button
-      className="arrow"
-      type="button"
-      aria-label="Próximo modelo"
+    <ModelArrow
+      direction="right"
+      chevron={isZeBike}
+      reduced={reduced}
       onClick={() => actions.current.switchBike(1)}
-      whileHover={reduced ? undefined : { scale: 1.08 }}
-      whileTap={reduced ? undefined : { scale: 0.92 }}
-    >
-      {isZeBike ? <IconChevron direction="right" /> : <IconRight />}
-    </motion.button>
+    />
   );
 
-  return (
-    <div className="loja" data-store={storeSlug} data-theme={hasGallery ? (darkTheme ? "dark" : "light") : undefined} style={stageStyle}>
-      <main>
-      <section
-        className="stage"
-        id="bikes"
-        ref={stageRef}
-        aria-label={`${config.name}: ${config.tagline}`}
-        data-store={storeSlug}
-        data-mobile={layout.mobile}
-        data-catalog={isCatalog}
-        data-dragging={dragging}
-        inert={bagOpen || aboutOpen}
+  const navigation = (
+    <nav
+      className={`site-nav${opened ? " inv" : ""}`}
+      ref={navRef}
+      aria-label="Navegação da loja"
+      data-menu-collapsed={compactCatalogNav || undefined}
+      data-scroll-hidden={(isZeBike && navHidden && !navOpen) || undefined}
+      inert={!introDone}
+    >
+      <a
+        className="logo"
+        href="#bikes"
+        aria-label={isCatalog ? config.name : undefined}
+        onClick={(event) => {
+          if (!isZeBike) event.preventDefault();
+          if (navOpen) closeNavMenu();
+          showLineup();
+        }}
       >
-        {isLmBike && <div className="lmbike-viewport-measure" ref={viewportRef} aria-hidden="true" />}
-        <div className="stage-glow" ref={glowRef} aria-hidden="true">
-          <AnimatePresence initial={false}>
-            <motion.span
-              key={model.id}
-              className="stage-glow-layer"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: reduced ? 0 : 1.1, ease: "easeInOut" }}
-            />
-          </AnimatePresence>
-        </div>
-
-        <nav
-          className={`site-nav${opened ? " inv" : ""}`}
-          ref={navRef}
-          aria-label="Navegação da loja"
-          data-menu-collapsed={compactCatalogNav || undefined}
-          inert={!introDone}
+        {config.logo ? (
+          <img
+            className={isCatalog ? "catalog-emblem" : undefined}
+            src={config.logo}
+            alt={isCatalog ? "" : config.name}
+            data-ready={isCatalog ? introDone : undefined}
+          />
+        ) : (
+          config.name
+        )}
+        {config.alternateLogo && (
+          <img
+            className="catalog-emblem catalog-emblem-alternate"
+            src={config.alternateLogo}
+            alt=""
+          />
+        )}
+      </a>
+      {isCatalog && (
+        <h1 className={isZeBike ? "sr-only" : "catalog-store-name"}>
+          {storeNameSuffix ? (
+            <>
+              {lineName} <em className="model-word">{storeNameSuffix}</em>
+            </>
+          ) : (
+            config.name
+          )}
+        </h1>
+      )}
+      {compactCatalogNav && (
+        <button
+          className="catalog-nav-toggle"
+          type="button"
+          ref={navToggleRef}
+          aria-controls={navLinksId}
+          aria-expanded={navOpen}
+          aria-label={navOpen ? "Fechar menu" : "Abrir menu"}
+          onClick={() => setNavOpen(!navOpen)}
         >
-          <a
-            className="logo"
-            href="#bikes"
-            aria-label={isCatalog ? config.name : undefined}
-            onClick={(event) => {
-              event.preventDefault();
-              if (navOpen) closeNavMenu();
-              queuedOpen.current = false;
-              actions.current.closeConfiguration();
-            }}
-          >
-            {config.logo ? (
-              <img
-                className={isCatalog ? "catalog-emblem" : undefined}
-                src={config.logo}
-                alt={isCatalog ? "" : config.name}
-                data-ready={isCatalog ? introDone : undefined}
-              />
-            ) : config.name}
-            {config.alternateLogo && (
-              <img className="catalog-emblem catalog-emblem-alternate" src={config.alternateLogo} alt="" />
-            )}
-          </a>
-          {isCatalog && (
-            <h1 className="catalog-store-name">
-              {storeNameSuffix ? (
-                <>{lineName} <em className="model-word">{storeNameSuffix}</em></>
-              ) : config.name}
-            </h1>
-          )}
-          {compactCatalogNav && (
-            <button
-              className="catalog-nav-toggle"
-              type="button"
-              ref={navToggleRef}
-              aria-controls={navLinksId}
-              aria-expanded={navOpen}
-              aria-label={navOpen ? "Fechar menu" : "Abrir menu"}
-              onClick={() => setNavOpen(!navOpen)}
+          {navOpen ? <IconClose /> : <IconMenu />}
+        </button>
+      )}
+      <div
+        id={navLinksId}
+        className="nav-links"
+        hidden={compactCatalogNav && !navOpen}
+        onClick={(event) => {
+          if (navOpen && event.target instanceof Element && event.target.closest("a"))
+            closeNavMenu();
+        }}
+      >
+        {isZeBike ? (
+          ZEBIKE_SECTIONS.map(([section, label]) => (
+            <a
+              key={section}
+              href={`#${section}`}
+              aria-current={activeSection === section ? "location" : undefined}
+              onClick={showLineup}
             >
-              {navOpen ? <IconClose /> : <IconMenu />}
-            </button>
-          )}
-          <div
-            id={navLinksId}
-            className="nav-links"
-            hidden={compactCatalogNav && !navOpen}
-            onClick={(event) => {
-              if (navOpen && event.target instanceof Element && event.target.closest("a")) closeNavMenu();
-            }}
-          >
+              {label}
+            </a>
+          ))
+        ) : (
+          <>
             <a
               href="#bikes"
               onClick={(event) => {
                 event.preventDefault();
-                queuedOpen.current = false;
-                actions.current.closeConfiguration();
+                showLineup();
               }}
             >
               {copy.navBikes}
             </a>
-            {isZeBike && (
-              <a href="#galeria" className="catalog-nav-offers" onClick={() => {
-                queuedOpen.current = false;
-                actions.current.closeConfiguration();
-              }}>
-                Ofertas
-              </a>
-            )}
             <a
               href="#configuration"
               className="nav-extra"
@@ -953,298 +1070,440 @@ export function BikeStore({ config, slug }: BikeStoreProps) {
                 </span>
               </a>
             )}
-          </div>
-          {hasGallery && (
-            <button
-              className="store-theme-toggle"
-              type="button"
-              aria-label="Modo escuro"
-              aria-pressed={darkTheme}
-              title={darkTheme ? "Ativar modo claro" : "Ativar modo escuro"}
-              onClick={toggleTheme}
-            >
-              {darkTheme ? <IconSun /> : <IconMoon />}
-            </button>
-          )}
-        </nav>
+          </>
+        )}
+      </div>
+      {hasGallery && (
+        <button
+          className="store-theme-toggle"
+          type="button"
+          aria-label="Modo escuro"
+          aria-pressed={darkTheme}
+          title={darkTheme ? "Ativar modo claro" : "Ativar modo escuro"}
+          onClick={toggleTheme}
+        >
+          {darkTheme ? <IconSun /> : <IconMoon />}
+        </button>
+      )}
+    </nav>
+  );
 
-        <LineupHeading className="lineup-title" ref={headingRef} aria-live="polite" aria-atomic="true">
-          {!catalog && `${lineName} `}
-          <span className="model-word-slot">
-            <AnimatePresence mode="wait" initial={false}>
+  const gallery = hasGallery && catalog && (
+    <BikeGallery models={models} contact={catalog} money={money} reduced={reduced} />
+  );
+
+  return (
+    <div
+      className="loja"
+      ref={storeRef}
+      data-store={storeSlug}
+      data-motion={isZeBike && !reduced ? "on" : undefined}
+      data-mobile={isZeBike ? layout.mobile : undefined}
+      data-stage-in-view={isZeBike ? stageInView : undefined}
+      data-sheet-open={(isZeBike && sheetOpen) || undefined}
+      data-theme={hasGallery ? (darkTheme ? "dark" : "light") : undefined}
+      style={stageStyle}
+    >
+      <main>
+        {isZeBike && navigation}
+        <section
+          className="stage"
+          id="bikes"
+          ref={stageRef}
+          aria-label={`${config.name}: ${config.tagline}`}
+          data-store={storeSlug}
+          data-mobile={layout.mobile}
+          data-catalog={isCatalog}
+          data-dragging={dragging}
+          inert={bagOpen || aboutOpen}
+        >
+          {isLmBike && (
+            <div className="lmbike-viewport-measure" ref={viewportRef} aria-hidden="true" />
+          )}
+          <div className="stage-glow" ref={glowRef} aria-hidden="true">
+            <AnimatePresence initial={false}>
               <motion.span
                 key={model.id}
-                className="model-word"
-                style={isLmBike ? {
-                  "--catalog-model-accent": model.palette.accent,
-                  "--catalog-model-highlight": model.palette.surface,
-                } as CSSProperties : undefined}
-                initial={{ y: "105%" }}
-                animate={{ y: "0%", transition: { duration: reduced ? 0 : 0.52, ease: out3 } }}
-                exit={{
-                  y: "-105%",
-                  opacity: [1, 1, 0],
-                  transition: { duration: reduced ? 0 : 0.26, ease: "linear", times: [0, 0.8, 1] },
-                }}
-              >
-                {catalog && <span className="catalog-title-brand">{titlePrefix} </span>}
-                <em>{catalog ? model.name : model.name.toLowerCase()}</em>
-              </motion.span>
+                className="stage-glow-layer"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: reduced ? 0 : 1.1, ease: "easeInOut" }}
+              />
             </AnimatePresence>
-          </span>
-        </LineupHeading>
-
-        <div
-          className={`pill${locked ? " is-locked" : ""}`}
-          ref={pillRef}
-          role="button"
-          tabIndex={opened ? -1 : 0}
-          aria-label={catalog ? `Ver ficha técnica de ${label}` : `Configurar ${label}`}
-          aria-expanded={opened}
-          aria-controls="configuration"
-          aria-describedby={isZeBike ? undefined : "lineup-price"}
-          onClick={(event) => {
-            if (!event.detail || performance.now() >= suppressClickUntil.current) {
-              actions.current.openConfiguration();
-            }
-          }}
-          onKeyDown={(event) => {
-            if (event.key !== "Enter" && event.key !== " ") return;
-            event.preventDefault();
-            if (!event.repeat) actions.current.openConfiguration();
-          }}
-        />
-        {!isZeBike && (
-          <div className="pill-copy" ref={pillCopyRef} aria-hidden="true">
-            <p
-              className="model-label"
-              style={{ left: 0, width: layout.pill.w, top: layout.pillCopy.labelY }}
-            >
-              {label}
-            </p>
-            <span className="watermark" style={{ left: layout.pillCopy.markX, top: layout.pillCopy.markY }}>
-              {mark}
-            </span>
-            <p className="price" id="lineup-price" style={{ left: layout.pillCopy.priceX, top: layout.pillCopy.priceY }}>
-              <span className="price-label">{copy.price}</span>
-              <span className="price-value">{price}</span>
-            </p>
           </div>
-        )}
 
-        <div className="bike-row" aria-hidden={isCatalog ? undefined : true}>
-          {models.map((item, index) => (
-            <div
-              key={item.id}
-              className="bike"
-              ref={(element) => {
-                bikeRefs.current[index] = element;
-              }}
-            >
-              <div className="bike-float">
-                {(!isCatalog || nearbyImages.has(index) || requestedImages.has(index)) && (
-                  <img
-                    src={item.image}
-                    alt=""
-                    draggable={false}
-                    decoding={isCatalog ? "async" : undefined}
-                    fetchPriority={isCatalog ? index === activeIndex ? "high" : "low" : undefined}
-                  />
-                )}
-              </div>
-              {isCatalog && !opened && nearbyImages.has(index) && (
-                <button
-                  className="bike-hit"
-                  type="button"
-                  tabIndex={-1}
-                  aria-label={index === activeIndex
-                    ? `${isZeBike ? copy.navParts : "Abrir ficha"} de ${label}`
-                    : `Selecionar ${"brand" in item ? item.brand : lineName} ${item.name}`}
-                  onClick={(event) => {
-                    if (event.detail && performance.now() < suppressClickUntil.current) return;
-                    if (index === activeRef.current) actions.current.openConfiguration();
-                    else actions.current.selectBike(index);
+          {!isZeBike && navigation}
+
+          {isZeBike && <span className="stage-road" aria-hidden="true" />}
+
+          <LineupHeading
+            className="lineup-title"
+            ref={headingRef}
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            {!catalog && `${lineName} `}
+            <span className="model-word-slot">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={model.id}
+                  className="model-word"
+                  style={isLmBike ? modelAccentStyle(model.palette) : undefined}
+                  initial={{ y: "105%" }}
+                  animate={{ y: "0%", transition: { duration: reduced ? 0 : 0.52, ease: out3 } }}
+                  exit={{
+                    y: "-105%",
+                    opacity: [1, 1, 0],
+                    transition: {
+                      duration: reduced ? 0 : 0.26,
+                      ease: "linear",
+                      times: [0, 0.8, 1],
+                    },
                   }}
                 >
-                  {isZeBike && index === activeIndex && (
-                    <span className="bike-specs-label">{copy.navParts}</span>
-                  )}
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
+                  {catalog && <span className="catalog-title-brand">{titlePrefix} </span>}
+                  <em>{catalog ? model.name : model.name.toLowerCase()}</em>
+                </motion.span>
+              </AnimatePresence>
+            </span>
+          </LineupHeading>
+          {isZeBike && catalogModel && (
+            <HeroOffer model={catalogModel} money={money} reduced={reduced} hidden={sheetOpen} />
+          )}
 
-        {!isZeBike && (
-          <motion.button
-            className="add add-closed"
-            ref={closedAddRef}
-            type="button"
-            aria-label={catalog ? `Ver detalhes de ${label}` : `Adicionar ${label} à sacola`}
-            inert={locked}
-            onClick={catalog ? () => actions.current.openConfiguration() : addToBag}
-            style={{
-              left: layout.pill.x + layout.pillCopy.addX,
-              top: layout.pill.y + layout.pillCopy.addY,
-              width: layout.pillCopy.addSize,
-              height: layout.pillCopy.addSize,
+          <div
+            className={`pill${locked ? " is-locked" : ""}`}
+            ref={pillRef}
+            role="button"
+            tabIndex={opened ? -1 : 0}
+            aria-label={catalog ? `Ver ficha técnica de ${label}` : `Configurar ${label}`}
+            aria-expanded={opened}
+            aria-controls="configuration"
+            aria-describedby={isZeBike ? undefined : "lineup-price"}
+            onClick={(event) => {
+              if (!event.detail || performance.now() >= suppressClickUntil.current) {
+                actions.current.openConfiguration();
+              }
             }}
-            whileHover={reduced ? undefined : { scale: 1.1 }}
-            whileTap={reduced ? undefined : { scale: 0.92 }}
-          >
-            {catalog ? <IconRight /> : <IconPlus />}
-          </motion.button>
-        )}
-
-        <div className="lineup-controls" ref={controlsRef} aria-label="Navegação entre modelos" inert={phase !== "lineup" || !introDone}>
-          {catalog && !isLmBike && !isZeBike && (
-            <button className="lineup-details" type="button" aria-controls="configuration" onClick={() => actions.current.openConfiguration()}>
-              Ver ficha técnica
-              <IconRight />
-            </button>
-          )}
-          {(isLmBike || isZeBike) && previousModel}
-          {!isLmBike && !isZeBike && (
-            <div className="counter">
-              <span>{String(activeIndex + 1).padStart(2, "0")}</span>
-              <span className="counter-total"> / {String(count).padStart(2, "0")}</span>
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" && event.key !== " ") return;
+              event.preventDefault();
+              if (!event.repeat) actions.current.openConfiguration();
+            }}
+          />
+          {!isZeBike && (
+            <div className="pill-copy" ref={pillCopyRef} aria-hidden="true">
+              <p
+                className="model-label"
+                style={{ left: 0, width: layout.pill.w, top: layout.pillCopy.labelY }}
+              >
+                {label}
+              </p>
+              <span
+                className="watermark"
+                style={{ left: layout.pillCopy.markX, top: layout.pillCopy.markY }}
+              >
+                {mark}
+              </span>
+              <p
+                className="price"
+                id="lineup-price"
+                style={{ left: layout.pillCopy.priceX, top: layout.pillCopy.priceY }}
+              >
+                <span className="price-label">{copy.price}</span>
+                <span className="price-value">{price}</span>
+              </p>
             </div>
           )}
-          <div className="dots" role="group" aria-label="Escolher modelo">
+
+          <div className="bike-row" aria-hidden={isCatalog ? undefined : true}>
             {models.map((item, index) => (
-              <button
+              <div
                 key={item.id}
-                type="button"
-                className="dot"
-                aria-label={`${"brand" in item ? item.brand : lineName} ${item.name}`}
-                aria-current={index === activeIndex}
-                onClick={() => actions.current.selectBike(index)}
+                className="bike"
+                ref={(element) => {
+                  bikeRefs.current[index] = element;
+                }}
               >
-                {index === activeIndex && (
-                  <motion.span
-                    className="dot-active"
-                    layoutId="dot-active"
-                    transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }}
-                  />
+                <div className="bike-float">
+                  {imageRequested(index) &&
+                    (isZeBike && "brand" in item ? (
+                      <RollingBike
+                        ref={(handle) => {
+                          rollRefs.current[index] = handle;
+                        }}
+                        image={item.image}
+                        wheels={
+                          item.colors?.find(({ image }) => image === item.image)?.photoFrame?.wheels
+                        }
+                        alt=""
+                        fetchPriority={index === activeIndex ? "high" : "low"}
+                      />
+                    ) : (
+                      <img
+                        src={item.image}
+                        alt=""
+                        draggable={false}
+                        decoding={isCatalog ? "async" : undefined}
+                        fetchPriority={
+                          isCatalog ? (index === activeIndex ? "high" : "low") : undefined
+                        }
+                      />
+                    ))}
+                </div>
+                {isCatalog && !opened && nearbyImages.has(index) && (
+                  <button
+                    className="bike-hit"
+                    type="button"
+                    tabIndex={-1}
+                    aria-label={
+                      index === activeIndex
+                        ? `${isZeBike ? copy.navParts : "Abrir ficha"} de ${label}`
+                        : `Selecionar ${modelLabel(item)}`
+                    }
+                    onClick={(event) => {
+                      if (event.detail && performance.now() < suppressClickUntil.current) return;
+                      if (index === activeRef.current) actions.current.openConfiguration();
+                      else actions.current.selectBike(index);
+                    }}
+                  >
+                    {isZeBike && index === activeIndex && (
+                      <span className="bike-specs-label">{copy.navParts}</span>
+                    )}
+                  </button>
                 )}
-              </button>
+              </div>
             ))}
           </div>
-          {isLmBike || isZeBike ? nextModel : <div className="arrows">{previousModel}{nextModel}</div>}
-        </div>
 
-        {opened && (
-          <motion.div className="open-layer" initial="hidden" animate={openState}>
-            <div className="open-copy">
-              <motion.p className="model-label" variants={openVariants(0)}>
-                {label}
-              </motion.p>
-              <motion.span className="watermark" aria-hidden="true" variants={openVariants(1)}>
-                {mark}
-              </motion.span>
-              {!isZeBike && (
-                <motion.p className="price" variants={openVariants(4)}>
-                  <span className="price-label">{copy.price}</span>
-                  <span className="price-value">{price}</span>
-                </motion.p>
-              )}
-              {!catalog && <motion.button
-                className="add"
-                type="button"
-                aria-label={`Adicionar ${label} à sacola`}
-                inert={phase !== "open"}
-                onClick={addToBag}
-                variants={openVariants(5)}
-                whileHover={reduced ? undefined : { scale: 1.08 }}
-                whileTap={reduced ? undefined : { scale: 0.92 }}
-              >
-                <IconPlus />
-              </motion.button>}
-            </div>
-
-            {catalog && catalogModel ? <CatalogDetails
-              model={catalogModel}
-              contact={catalog}
-              money={money}
-              contactIcon={isCatalog ? <IconInstagram /> : undefined}
-              backLabel={copy.back}
-              backRef={backRef}
-              onBack={() => actions.current.closeConfiguration()}
-              unit={layout.unit}
-              reduced={reduced}
-              inert={!panelReady}
-            /> : <Configurator
-              config={config}
-              unit={layout.unit}
-              reduced={reduced}
-              activePart={activePart}
-              selections={selections}
-              firstIndex={2}
-              inert={!panelReady}
-              backRef={backRef}
-              onBack={() => actions.current.closeConfiguration()}
-              onChoosePart={setActivePart}
-              onSelect={(part, choice) => {
-                const next = [...selectionsRef.current];
-                next[part] = choice;
-                setSelections(next);
+          {!isZeBike && (
+            <motion.button
+              className="add add-closed"
+              ref={closedAddRef}
+              type="button"
+              aria-label={catalog ? `Ver detalhes de ${label}` : `Adicionar ${label} à sacola`}
+              inert={locked}
+              onClick={catalog ? () => actions.current.openConfiguration() : addToBag}
+              style={{
+                left: layout.pill.x + layout.pillCopy.addX,
+                top: layout.pill.y + layout.pillCopy.addY,
+                width: layout.pillCopy.addSize,
+                height: layout.pillCopy.addSize,
               }}
-            />}
-          </motion.div>
-        )}
-
-        <AnimatePresence>
-          {toast && (
-            <motion.div
-              key={toast.id}
-              className="toast"
-              aria-hidden="true"
-              initial={{ opacity: 0, y: 16, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 8 }}
-              transition={{ duration: reduced ? 0 : 0.3 }}
+              whileHover={reduced ? undefined : { scale: 1.1 }}
+              whileTap={reduced ? undefined : { scale: 0.92 }}
             >
-              <IconBag />
-              {toast.text}
+              {catalog ? <IconRight /> : <IconPlus />}
+            </motion.button>
+          )}
+
+          <div
+            className="lineup-controls"
+            ref={controlsRef}
+            aria-label="Navegação entre modelos"
+            inert={phase !== "lineup" || !introDone}
+          >
+            {catalog && !hasGallery && (
+              <button
+                className="lineup-details"
+                type="button"
+                aria-controls="configuration"
+                onClick={() => actions.current.openConfiguration()}
+              >
+                Ver ficha técnica
+                <IconRight />
+              </button>
+            )}
+            {hasGallery && previousModel}
+            {!hasGallery && (
+              <div className="counter">
+                <span>{String(activeIndex + 1).padStart(2, "0")}</span>
+                <span className="counter-total"> / {String(count).padStart(2, "0")}</span>
+              </div>
+            )}
+            <div className="dots" role="group" aria-label="Escolher modelo">
+              {models.map((item, index) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="dot"
+                  aria-label={modelLabel(item)}
+                  aria-current={index === activeIndex}
+                  onClick={() => actions.current.selectBike(index)}
+                >
+                  {index === activeIndex && (
+                    <motion.span
+                      className="dot-active"
+                      layoutId="dot-active"
+                      transition={
+                        reduced ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }
+                      }
+                    />
+                  )}
+                </button>
+              ))}
+            </div>
+            {hasGallery ? (
+              nextModel
+            ) : (
+              <div className="arrows">
+                {previousModel}
+                {nextModel}
+              </div>
+            )}
+          </div>
+
+          {opened && (
+            <motion.div className="open-layer" initial="hidden" animate={openState}>
+              <div className="open-copy">
+                <motion.p className="model-label" variants={openVariants(0)}>
+                  {label}
+                </motion.p>
+                <motion.span className="watermark" aria-hidden="true" variants={openVariants(1)}>
+                  {mark}
+                </motion.span>
+                {!isZeBike && (
+                  <motion.p className="price" variants={openVariants(4)}>
+                    <span className="price-label">{copy.price}</span>
+                    <span className="price-value">{price}</span>
+                  </motion.p>
+                )}
+                {!catalog && (
+                  <motion.button
+                    className="add"
+                    type="button"
+                    aria-label={`Adicionar ${label} à sacola`}
+                    inert={phase !== "open"}
+                    onClick={addToBag}
+                    variants={openVariants(5)}
+                    whileHover={reduced ? undefined : { scale: 1.08 }}
+                    whileTap={reduced ? undefined : { scale: 0.92 }}
+                  >
+                    <IconPlus />
+                  </motion.button>
+                )}
+              </div>
+
+              {catalog && catalogModel ? (
+                <CatalogDetails
+                  model={catalogModel}
+                  contact={catalog}
+                  money={money}
+                  contactIcon={<IconInstagram />}
+                  backLabel={copy.back}
+                  backRef={backRef}
+                  onBack={() => actions.current.closeConfiguration()}
+                  unit={layout.unit}
+                  reduced={reduced}
+                  inert={!panelReady}
+                />
+              ) : (
+                <Configurator
+                  config={config}
+                  unit={layout.unit}
+                  reduced={reduced}
+                  activePart={activePart}
+                  selections={selections}
+                  firstIndex={2}
+                  inert={!panelReady}
+                  backRef={backRef}
+                  onBack={() => actions.current.closeConfiguration()}
+                  onChoosePart={setActivePart}
+                  onSelect={(part, choice) => {
+                    const next = [...selectionsRef.current];
+                    next[part] = choice;
+                    setSelections(next);
+                  }}
+                />
+              )}
             </motion.div>
           )}
-        </AnimatePresence>
 
-        <span className="sr-only" role="status">
-          {status}
-        </span>
-      </section>
-      {catalog?.banner && (
-        <div className="store-catalog-banner">
-          <img src={catalog.banner} alt="" width={1800} height={600} loading="lazy" decoding="async" />
-        </div>
-      )}
-      {hasGallery && config.catalog && (
-        <BikeGallery models={config.models} contact={config.catalog} money={money} reduced={reduced} />
-      )}
+          <AnimatePresence>
+            {toast && (
+              <motion.div
+                key={toast.id}
+                className="toast"
+                aria-hidden="true"
+                initial={{ opacity: 0, y: 16, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 8 }}
+                transition={{ duration: reduced ? 0 : 0.3 }}
+              >
+                <IconBag />
+                {toast.text}
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <span className="sr-only" role="status">
+            {status}
+          </span>
+        </section>
+        {catalog?.banner && (
+          <div className="store-catalog-banner">
+            <img
+              src={catalog.banner}
+              alt=""
+              width={1800}
+              height={600}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        )}
+        {isZeBike ? <div id="bicicletas">{gallery}</div> : gallery}
+        {catalog?.sections && (
+          <StoreCatalogSections
+            sections={catalog.sections}
+            contact={catalog}
+            money={money}
+            reduced={reduced}
+          />
+        )}
       </main>
       {information && (
         <StoreFooter
           information={information}
-          hideUnconfirmedHours={isLmBike}
+          hideUnconfirmedHours={hasGallery}
           priceModel={isLmBike || (isZeBike && stageInView) ? catalogModel : undefined}
           promotionMoney={catalog?.promotion ? money : undefined}
         />
       )}
 
-      {!config.catalog && <Overlay open={bagOpen} onClose={closeBag} labelledBy="bag-title" variant="drawer" reduced={reduced}>
-        <BagDrawer
-          config={config}
-          items={bag.items}
-          money={money}
-          reduced={reduced}
-          onRemove={bag.remove}
+      {!config.catalog && (
+        <Overlay
+          open={bagOpen}
           onClose={closeBag}
-        />
-      </Overlay>}
+          labelledBy="bag-title"
+          variant="drawer"
+          reduced={reduced}
+        >
+          <BagDrawer
+            config={config}
+            items={bag.items}
+            money={money}
+            reduced={reduced}
+            onRemove={bag.remove}
+            onClose={closeBag}
+          />
+        </Overlay>
+      )}
 
-      <Overlay open={aboutOpen} onClose={closeAbout} labelledBy="about-title" variant="dialog" reduced={reduced}>
-        <button className="round-button dialog-close" type="button" aria-label="Fechar" onClick={closeAbout}>
+      <Overlay
+        open={aboutOpen}
+        onClose={closeAbout}
+        labelledBy="about-title"
+        variant="dialog"
+        reduced={reduced}
+      >
+        <button
+          className="round-button dialog-close"
+          type="button"
+          aria-label="Fechar"
+          onClick={closeAbout}
+        >
           <IconClose />
         </button>
         <h2 id="about-title">{copy.aboutTitle}</h2>

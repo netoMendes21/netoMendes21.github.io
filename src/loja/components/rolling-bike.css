@@ -1,0 +1,39 @@
+.rolling-bike {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.rolling-bike > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.rolling-bike-layers {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.rolling-bike-body {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rolling-bike-wheel {
+  position: absolute;
+  height: auto;
+  aspect-ratio: 1;
+  will-change: transform;
+}
+
+.rolling-bike[data-rolling] > img {
+  opacity: 0;
+}
+
+.rolling-bike[data-rolling] > .rolling-bike-layers {
+  visibility: visible;
+}

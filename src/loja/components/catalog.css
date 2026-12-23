@@ -1,4 +1,4 @@
-.stage[data-catalog="true"] .site-nav {
+:is(.stage[data-catalog="true"], .loja[data-store="zebike"]) .site-nav {
   --catalog-nav-inset: clamp(24px, 4vw, 64px);
   --catalog-nav-end: max(var(--catalog-nav-inset), env(safe-area-inset-right, 0px));
   padding-inline-start: max(var(--catalog-nav-inset), env(safe-area-inset-left, 0px));
@@ -23,7 +23,7 @@
   height: 22px;
 }
 
-.stage[data-catalog="true"] .site-nav[data-menu-collapsed] .nav-links {
+:is(.stage[data-catalog="true"], .loja[data-store="zebike"]) .site-nav[data-menu-collapsed] .nav-links {
   position: absolute;
   inset: calc(100% + 8px) var(--catalog-nav-end) auto auto;
   display: grid;
@@ -38,11 +38,11 @@
   pointer-events: auto;
 }
 
-.stage[data-catalog="true"] .site-nav[data-menu-collapsed] .nav-links[hidden] {
+:is(.stage[data-catalog="true"], .loja[data-store="zebike"]) .site-nav[data-menu-collapsed] .nav-links[hidden] {
   display: none;
 }
 
-.stage[data-catalog="true"] .site-nav[data-menu-collapsed] .nav-links > a {
+:is(.stage[data-catalog="true"], .loja[data-store="zebike"]) .site-nav[data-menu-collapsed] .nav-links > a {
   display: flex;
   align-items: center;
   min-height: 44px;
@@ -50,15 +50,15 @@
   border-radius: 6px;
 }
 
-.stage[data-catalog="true"] .site-nav[data-menu-collapsed] .nav-links > a:is(:hover, :focus-visible) {
+:is(.stage[data-catalog="true"], .loja[data-store="zebike"]) .site-nav[data-menu-collapsed] .nav-links > a:is(:hover, :focus-visible) {
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
-.stage[data-catalog="true"] .site-nav[data-menu-collapsed] .nav-links > a::after {
+:is(.stage[data-catalog="true"], .loja[data-store="zebike"]) .site-nav[data-menu-collapsed] .nav-links > a::after {
   display: none;
 }
 
-.stage[data-catalog="true"][data-mobile="true"] .site-nav:not([data-menu-collapsed]) .nav-links > a {
+:is(.stage[data-catalog="true"][data-mobile="true"], .loja[data-store="zebike"][data-mobile="true"]) .site-nav:not([data-menu-collapsed]) .nav-links > a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;

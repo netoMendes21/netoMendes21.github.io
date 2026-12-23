@@ -59,6 +59,15 @@ Para usar PNG, troque a extensão no `import` correspondente do `config.ts`.
 Rodas do configurador (`rodas/`): imagem **quadrada** (512 × 512 px), fundo
 transparente, roda de frente, centralizada.
 
+### Rodas que giram (Zé Bike)
+
+Na Zé Bike as bikes andam e as rodas giram, usando a mesma foto. Para isso cada
+cor em `src/lojas/zebike/bike-colors.ts` tem `photoFrame.wheels`, com a roda
+traseira e a dianteira no formato `[centroX, centroY, raioX, raioY]`, em
+frações da largura (X) e da altura (Y) da foto. Ao cadastrar uma cor nova, meça
+esses valores em um editor de imagem. Sem `wheels` a foto funciona igual, só
+não gira as rodas. As animações da loja ficam em `src/lojas/zebike/motion.css`.
+
 ### Prompt para o gerador de imagem
 
 > Fotografia de produto de estúdio de uma bicicleta urbana elétrica

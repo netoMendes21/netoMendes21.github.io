@@ -114,12 +114,38 @@ interface StoreIdentity {
   copy: StoreCopy;
 }
 
+/** Campanha exibida no topo da galeria. */
+export interface CatalogPromotion {
+  heading: string;
+  emphasis: string;
+  avatar?: string;
+  avatarSpeech?: string;
+  /** Com este texto, a tarja animada de busca e entrega aparece. */
+  deliveryNotice?: string;
+  deliveryHighlight?: string;
+  deliveryDriver?: string;
+}
+
 export interface CatalogContact {
   url: string;
   label: string;
   banner?: string;
-  promotion?: { heading: string; emphasis: string; notice: string; avatar?: string; avatarSpeech?: string; deliveryNotice?: string; deliveryHighlight?: string; deliveryImage?: string };
+  promotion?: CatalogPromotion;
+  sections?: CatalogSections;
   information?: StoreInformation;
+}
+
+export interface CatalogSections {
+  products: readonly {
+    id: string;
+    name: string;
+    category: string;
+    description: string;
+    image: string;
+    price: number;
+  }[];
+  services: readonly { id: string; name: string; description: string }[];
+  workshopImage: string;
 }
 
 export interface StoreInformation {
@@ -131,10 +157,13 @@ export interface StoreInformation {
   mapsUrl?: string;
   openingHours?: string;
   email?: string;
-  /** Telefone fixo, exibido no rodapé (ex.: "(27) 3063-8020"). */
+  /** Telefone da loja, exibido no rodapé (ex.: "(27) 3063-8020"). */
   phone?: string;
+  /** WhatsApp dos botões de consulta e pedido. */
   whatsappNumber?: string;
   whatsappUrl?: string;
+  /** WhatsApp da loja física, quando é diferente do usado nos botões. Aparece só no rodapé. */
+  physicalStoreWhatsapp?: { number: string; url: string };
 }
 
 export interface CatalogBike extends Omit<BikeModel, "price"> {
@@ -143,6 +172,30 @@ export interface CatalogBike extends Omit<BikeModel, "price"> {
   description: string;
   specs: { label: string; value: string }[];
   offer?: { originalPrice: number; salePrice: number };
+  /** Cor selecionada ou fotografada, usada nas consultas do catálogo. */
+  color?: string;
+  colors?: readonly CatalogBikeColor[];
+}
+
+/** Centro e raios da roda, relativos à largura e à altura da foto: [x, y, raioX, raioY]. */
+export type BikeWheel = readonly [x: number, y: number, radiusX: number, radiusY: number];
+export type BikeWheels = readonly [rear: BikeWheel, front: BikeWheel];
+
+export interface CatalogBikeColor {
+  name: string;
+  image: string;
+  /** Medidas das rodas relativas à largura e à altura do arquivo original. */
+  photoFrame?: {
+    wheelSpan: number;
+    wheelCenter: number;
+    wheelBottom: number;
+    /** Pequena correção de inclinação da fotografia, em graus. */
+    rotation?: number;
+    /** Posição das rodas na foto. Com ela, as rodas giram quando a bike anda. */
+    wheels?: BikeWheels;
+  };
+  /** Fotos de catálogo e simulações de montagem dependem de confirmação na loja. */
+  illustrative?: boolean;
 }
 
 export interface ConfigurableStore extends StoreIdentity {
@@ -151,9 +204,11 @@ export interface ConfigurableStore extends StoreIdentity {
   parts: BikePart[];
 }
 
-export type StoreConfig = ConfigurableStore | (StoreIdentity & {
-  /** Vitrine com ficha do modelo e contato direto. */
-  catalog: CatalogContact;
-  models: CatalogBike[];
-  parts: [];
-});
+export type StoreConfig =
+  | ConfigurableStore
+  | (StoreIdentity & {
+      /** Vitrine com ficha do modelo e contato direto. */
+      catalog: CatalogContact;
+      models: CatalogBike[];
+      parts: [];
+    });

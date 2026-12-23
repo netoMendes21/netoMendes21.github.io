@@ -38,14 +38,19 @@ html[data-store="zebike"]::-webkit-scrollbar {
   --zebike-bg-glow: rgb(139 183 235 / 0.25);
   --zebike-bar: rgb(255 255 255 / 0.68);
   --zebike-bar-ink: #1b2133;
-  --zebike-nav-background: linear-gradient(110deg, rgb(15 37 78 / 0.94), rgb(30 56 99 / 0.93));
-  --zebike-nav-ink: #edf4ff;
-  --zebike-nav-border: rgb(189 215 251 / 0.32);
+  --zebike-nav-background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--zebike-bg-start) 76%, transparent),
+    color-mix(in srgb, var(--zebike-bg-mid) 79%, transparent)
+  );
+  --zebike-logo-glow: #ffffff;
+  --zebike-nav-ink: #172e51;
+  --zebike-nav-border: rgb(71 111 165 / 0.3);
   --zebike-muted: #586478;
   --zebike-sale: #d7192b;
   --zebike-sale-badge: #d7192b;
   --zebike-cta: var(--zebike-sale-badge);
-  --zebike-nav-accent: #ff858d;
+  --zebike-nav-accent: #bd1529;
   --zebike-speech: #164d9c;
   --zebike-glass: rgb(255 255 255 / 0.58);
   --zebike-glass-sheen: rgb(255 255 255 / 0.72);
@@ -53,12 +58,16 @@ html[data-store="zebike"]::-webkit-scrollbar {
   --zebike-glass-shadow: rgb(24 47 78 / 0.11);
   --zebike-glass-backdrop: blur(16px) saturate(125%);
   --zebike-glass-gradient: linear-gradient(145deg, var(--zebike-glass-sheen), transparent 76%);
-  --zebike-glass-elevation: 0 12px 30px var(--zebike-glass-shadow), inset 0 1px 0 var(--zebike-glass-border);
+  --zebike-glass-elevation:
+    0 12px 30px var(--zebike-glass-shadow), inset 0 1px 0 var(--zebike-glass-border);
   --zebike-card-sheen: rgb(255 255 255 / 0.12);
   --zebike-card-action: #42536a;
   --zebike-card-hover: rgb(55 88 130 / 0.93);
   --zebike-card-hover-muted: #f1f5fc;
   --zebike-card-hover-shadow: rgb(30 62 105 / 0.19);
+  --zebike-logo-size: clamp(58px, 5.5vw, 72px);
+  --zebike-nav-padding: clamp(8px, calc(10 * var(--u)), 12px);
+  --zebike-nav-height: calc(var(--zebike-logo-size) + 2 * var(--zebike-nav-padding) + 1px);
 }
 
 .loja[data-store="zebike"][data-theme="dark"] {
@@ -71,10 +80,18 @@ html[data-store="zebike"]::-webkit-scrollbar {
   --zebike-bg-glow: rgb(58 108 167 / 0.28);
   --zebike-bar: rgb(24 37 56 / 0.76);
   --zebike-bar-ink: #edf2fb;
-  --zebike-nav-background: linear-gradient(110deg, rgb(17 33 58 / 0.88), rgb(28 55 93 / 0.85));
+  --zebike-nav-background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--zebike-bg-start) 80%, transparent),
+    color-mix(in srgb, var(--zebike-bg-mid) 82%, transparent)
+  );
+  --zebike-logo-glow: #c5d0df;
+  --zebike-nav-ink: #edf4ff;
+  --zebike-nav-border: rgb(189 215 251 / 0.2);
+  --zebike-nav-accent: var(--zebike-sale);
   --zebike-muted: #b4bfd2;
-  --zebike-sale: #ff5f66;
-  --zebike-speech: #9fc7ff;
+  --zebike-sale: #ff1f2d;
+  --zebike-speech: #fff;
   --zebike-glass: rgb(28 42 63 / 0.62);
   --zebike-glass-sheen: rgb(158 186 226 / 0.09);
   --zebike-glass-border: rgb(180 202 235 / 0.19);
@@ -86,12 +103,17 @@ html[data-store="zebike"]::-webkit-scrollbar {
   --zebike-card-hover-shadow: rgb(15 30 55 / 0.25);
 }
 
-.loja[data-store="zebike"] :is(
-  .lineup-title, .lineup-title .model-word,
-  .bike-gallery-campaign-copy > h2, .bike-gallery-campaign-copy > h2 em,
-  .bike-gallery-model, .bike-gallery-model em,
-  .catalog-heading h2, .catalog-heading h2 em
-) {
+.loja[data-store="zebike"]
+  :is(
+    .lineup-title,
+    .lineup-title .model-word,
+    .bike-gallery-campaign-copy > h2,
+    .bike-gallery-campaign-copy > h2 em,
+    .bike-gallery-model,
+    .bike-gallery-model em,
+    .catalog-heading h2,
+    .catalog-heading h2 em
+  ) {
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 800;
@@ -107,59 +129,80 @@ html[data-store="zebike"]::-webkit-scrollbar {
   font: inherit;
 }
 
-.stage[data-store="zebike"] .catalog-store-name {
-  color: var(--zebike-nav-accent);
-  font-style: italic;
-  font-weight: 800;
-}
-
-.stage[data-store="zebike"] .catalog-store-name em {
-  font: inherit;
-}
-
 .stage[data-store="zebike"] {
   position: relative;
   inset: auto;
   height: 100svh;
   min-height: 500px;
   isolation: isolate;
-  --zebike-logo-size: clamp(58px, 5.5vw, 72px);
-  --zebike-nav-padding: clamp(8px, calc(10 * var(--u)), 12px);
-  --zebike-nav-height: calc(var(--zebike-logo-size) + 2 * var(--zebike-nav-padding));
-  --zebike-controls-top: calc(var(--lineup-image-bottom) + max(74px, 80 * var(--u)));
+  --zebike-controls-top: calc(var(--lineup-image-bottom) + max(92px, 100 * var(--u)));
+  --zebike-title-top: calc(var(--zebike-controls-top) + 44px + clamp(32px, 54 * var(--u), 56px));
 }
 
-.stage[data-store="zebike"] .site-nav {
+.loja[data-store="zebike"] .site-nav {
+  --zebike-logo-inset: max(var(--catalog-nav-inset, 24px), env(safe-area-inset-left, 0px));
+  position: sticky;
   inset: 0 0 auto;
+  z-index: 12;
+  margin-bottom: calc(-1 * var(--zebike-nav-height));
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: clamp(8px, 1.1vw, 18px);
   padding-block: var(--zebike-nav-padding);
   border-block-end: 1px solid var(--zebike-nav-border);
-  background: var(--zebike-nav-background);
-  backdrop-filter: var(--zebike-glass-backdrop);
-  box-shadow: 0 12px 30px var(--zebike-glass-shadow);
+  transform: translateY(0);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
   color: var(--zebike-nav-ink);
   --ink: var(--zebike-nav-ink);
   --on: var(--zebike-nav-ink);
 }
 
-.stage[data-store="zebike"] .site-nav .logo {
+.loja[data-store="zebike"] .site-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse calc(var(--zebike-logo-size) * 2.75) calc(var(--zebike-nav-height) * 0.95) at
+        calc(var(--zebike-logo-inset) + var(--zebike-logo-size) * 1.375) 50%,
+      color-mix(in srgb, var(--zebike-logo-glow) 94%, transparent) 0%,
+      color-mix(in srgb, var(--zebike-logo-glow) 89%, transparent) 28%,
+      color-mix(in srgb, var(--zebike-logo-glow) 76%, transparent) 43%,
+      color-mix(in srgb, var(--zebike-logo-glow) 49%, transparent) 57%,
+      color-mix(in srgb, var(--zebike-logo-glow) 20%, transparent) 78%,
+      transparent 100%
+    ),
+    var(--zebike-nav-background);
+  backdrop-filter: blur(22px) saturate(135%);
+  box-shadow: 0 12px 30px var(--zebike-glass-shadow);
+}
+
+.loja[data-store="zebike"] .site-nav[data-scroll-hidden]:not(:has(:focus-visible)) {
+  transform: translateY(calc(-100% - 40px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loja[data-store="zebike"] .site-nav {
+    transition: none;
+  }
+}
+
+.loja[data-store="zebike"] .site-nav .logo {
   position: static;
   justify-self: start;
   color: var(--ink);
 }
 
-.stage[data-store="zebike"] .site-nav .catalog-emblem {
+.loja[data-store="zebike"] .site-nav .catalog-emblem {
+  position: relative;
   display: block;
-  width: var(--zebike-logo-size);
+  width: calc(var(--zebike-logo-size) * 2.75);
   height: var(--zebike-logo-size);
-  aspect-ratio: 1;
-  border-radius: 50%;
   object-fit: contain;
-  padding: calc(var(--zebike-logo-size) * 0.065);
-  background: #ffffff;
+  background: transparent;
 }
 
 .catalog-store-name {
@@ -173,21 +216,42 @@ html[data-store="zebike"]::-webkit-scrollbar {
   text-align: left;
 }
 
-.stage[data-store="zebike"] .site-nav .nav-links {
+.loja[data-store="zebike"] .site-nav .nav-links {
   position: static;
   justify-self: end;
-  gap: clamp(10px, 1.35vw, 24px);
-  font-size: clamp(13px, calc(16 * var(--u)), 17px);
+  color: var(--zebike-nav-ink);
+  font-size: clamp(16px, 1.55vw, 20px);
+  font-weight: 600;
 }
 
-.stage[data-store="zebike"][data-catalog="true"] .site-nav[data-menu-collapsed] .nav-links {
+.loja[data-store="zebike"] .site-nav:not([data-menu-collapsed]) .nav-links {
+  gap: clamp(16px, 2vw, 32px);
+  margin-inline-end: clamp(16px, 2.2vw, 36px);
+}
+
+.loja[data-store="zebike"] .site-nav:not([data-menu-collapsed]) .nav-links > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  line-height: 1.1;
+}
+
+.loja[data-store="zebike"] .site-nav:not([data-menu-collapsed]) .nav-links > a::after {
+  top: calc(50% + 0.59em);
+  bottom: auto;
+  height: 1.5px;
+}
+
+.loja[data-store="zebike"] .site-nav[data-menu-collapsed] .nav-links {
   background: var(--zebike-nav-background);
   backdrop-filter: var(--zebike-glass-backdrop);
   border-color: var(--zebike-nav-border);
   box-shadow: var(--zebike-glass-elevation);
+  font-size: 16px;
+  pointer-events: auto;
 }
 
-.stage[data-store="zebike"] .site-nav .store-theme-toggle {
+.loja[data-store="zebike"] .site-nav .store-theme-toggle {
   display: grid;
   width: 44px;
   height: 44px;
@@ -199,39 +263,23 @@ html[data-store="zebike"]::-webkit-scrollbar {
   pointer-events: auto;
 }
 
-.stage[data-store="zebike"] .catalog-nav-toggle {
+.loja[data-store="zebike"] .catalog-nav-toggle {
   background: rgb(255 255 255 / 0.1);
 }
 
-.stage[data-store="zebike"] .store-theme-toggle:hover {
+.loja[data-store="zebike"] .store-theme-toggle:hover {
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
-.stage[data-store="zebike"] .store-theme-toggle[aria-pressed="true"] {
+.loja[data-store="zebike"] .store-theme-toggle[aria-pressed="true"] {
   color: var(--zebike-nav-accent);
 }
 
-.stage[data-store="zebike"] .store-theme-toggle .icon {
+.loja[data-store="zebike"] .store-theme-toggle .icon {
   width: 21px;
   height: 21px;
 }
 
-.stage[data-store="zebike"] .catalog-nav-offers {
-  font-weight: 700;
-  color: var(--zebike-nav-accent);
-}
-
-.stage[data-store="zebike"] .site-nav .catalog-nav-instagram {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45em;
-}
-
-.stage[data-store="zebike"] .site-nav .catalog-nav-instagram::after {
-  bottom: calc(50% - 1.08em);
-}
-
-.stage[data-store="zebike"] .site-nav .catalog-nav-instagram .icon,
 .stage[data-store="zebike"] .catalog-cta .icon {
   flex: none;
   width: 1.25em;
@@ -283,7 +331,13 @@ html[data-store="zebike"]::-webkit-scrollbar {
   --bike-backdrop: color-mix(in srgb, var(--cobalt) 35%, transparent);
 }
 
-.loja[data-store="zebike"][data-theme="dark"] :is(.bike-float, .bike-gallery-photo, .bike-gallery-preview-photo) img {
+.loja[data-store="zebike"][data-theme="dark"]
+  :is(
+    .bike-float,
+    .bike-gallery-photo:not([data-color-options]),
+    .bike-gallery-preview-photo:not([data-color-options])
+  )
+  img {
   filter: contrast(0.88) brightness(1.19);
 }
 
@@ -299,7 +353,7 @@ html[data-store="zebike"]::-webkit-scrollbar {
 
 .stage[data-store="zebike"] .bike-specs-label {
   position: absolute;
-  inset-block-start: calc(100% + 7px);
+  inset-block-start: calc(100% + clamp(24px, 28 * var(--u), 32px));
   inset-inline-start: 50%;
   display: grid;
   place-items: center;
@@ -307,7 +361,9 @@ html[data-store="zebike"]::-webkit-scrollbar {
   min-height: 38px;
   padding: 0.45em 1.05em;
   border-radius: 999px;
-  background: linear-gradient(145deg, rgb(255 255 255 / 0.22), transparent 70%), color-mix(in srgb, var(--cobalt) 88%, transparent);
+  background:
+    linear-gradient(145deg, rgb(255 255 255 / 0.22), transparent 70%),
+    color-mix(in srgb, var(--cobalt) 88%, transparent);
   backdrop-filter: blur(8px);
   box-shadow: 0 4px 12px var(--zebike-glass-shadow);
   translate: -50% 0;
@@ -317,7 +373,9 @@ html[data-store="zebike"]::-webkit-scrollbar {
   line-height: 1.25;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 180ms ease, background-color 180ms ease;
+  transition:
+    opacity 180ms ease,
+    background-color 180ms ease;
 }
 
 .stage[data-store="zebike"] .bike.is-active .bike-specs-label {
@@ -358,6 +416,11 @@ html[data-store="zebike"]::-webkit-scrollbar {
   display: none;
 }
 
+/* Afasta o nome e o preço da linha que separa a vitrine da próxima seção. */
+.stage[data-store="zebike"][data-mobile="false"] {
+  margin-block-end: clamp(40px, 4vw, 64px);
+}
+
 .stage[data-store="zebike"][data-mobile="false"] .catalog-sheet {
   top: max(calc(var(--frame-y) + 127 * var(--u)), calc(var(--zebike-nav-height) + 12px));
   right: clamp(24px, 5vw, 80px);
@@ -374,7 +437,7 @@ html[data-store="zebike"]::-webkit-scrollbar {
 }
 
 .stage[data-store="zebike"][data-mobile="false"] .lineup-title {
-  top: calc(var(--zebike-controls-top) + 44px + clamp(32px, 54 * var(--u), 56px));
+  top: var(--zebike-title-top);
   z-index: 3;
   max-inline-size: calc(900 * var(--u));
   font-size: clamp(26px, 70 * var(--u), 76px);
@@ -429,56 +492,56 @@ html[data-store="zebike"]::-webkit-scrollbar {
     animation: catalog-emblem-in 680ms cubic-bezier(0.22, 0.72, 0.28, 1) both;
   }
 
-  .stage[data-store="zebike"] .bike .bike-float {
-    animation: zebike-float 5.6s ease-in-out infinite;
-  }
-
-  .stage[data-store="zebike"] .bike:nth-child(2n) .bike-float {
-    animation-delay: -2.2s;
-  }
-
-  .stage[data-store="zebike"] .bike:nth-child(3n) .bike-float {
-    animation-duration: 6.4s;
-  }
-
   .store-whatsapp-icon {
     animation: store-whatsapp-bob 2.8s ease-in-out infinite;
   }
 }
 
 @keyframes catalog-emblem-in {
-  0% { opacity: 0; transform: translateY(9px) scale(0.78) rotate(-8deg); }
-  66% { opacity: 1; transform: translateY(-2px) scale(1.035) rotate(2deg); }
-  100% { opacity: 1; transform: none; }
-}
-
-@keyframes zebike-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-2.3%); }
+  0% {
+    opacity: 0;
+    transform: translateY(9px) scale(0.78) rotate(-8deg);
+  }
+  66% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.035) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes store-whatsapp-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.loja[data-store="zebike"][data-mobile="true"] {
+  --zebike-logo-size: 56px;
 }
 
 .stage[data-store="zebike"][data-mobile="true"] {
-  --zebike-logo-size: 56px;
-  --zebike-controls-top: calc(var(--lineup-image-bottom) + 74px);
+  --zebike-controls-top: calc(var(--lineup-image-bottom) + 90px);
+  --zebike-offer-top: calc(var(--zebike-controls-top) + 76px + 44 * var(--u));
+  --zebike-offer-size: clamp(34px, 46 * var(--u), 54px);
 }
 
-.stage[data-store="zebike"][data-mobile="true"] .catalog-store-name {
-  font-size: clamp(17px, 5.4vw, 23px);
-}
-
-.stage[data-store="zebike"][data-mobile="true"] .site-nav .catalog-nav-instagram {
-  gap: 0.32em;
-  min-height: 44px;
-}
-
-.stage[data-store="zebike"][data-mobile="true"] .site-nav .catalog-nav-instagram .icon {
-  width: 1.15em;
-  height: 1.15em;
+/*
+ * A vitrine ocupa a tela toda, mas o preço termina antes do fim dela. A margem
+ * puxa a próxima seção para perto do preço, na mesma proporção do computador.
+ * Com a ficha aberta, a vitrine volta a usar a altura inteira.
+ */
+.loja[data-store="zebike"]:not([data-sheet-open]) .stage[data-mobile="true"] {
+  --zebike-offer-bottom: calc(var(--zebike-offer-top) + 1.68 * var(--zebike-offer-size));
+  margin-block-end: calc(
+    var(--zebike-offer-bottom) + clamp(52px, 64 * var(--u), 84px) - max(100svh, 500px)
+  );
 }
 
 .stage[data-store="zebike"][data-mobile="true"] .open-copy .model-label {
@@ -526,204 +589,6 @@ html[data-store="zebike"]::-webkit-scrollbar {
 
 .loja[data-store="zebike"] .bike-gallery-campaign-copy > h2 em {
   color: var(--zebike-sale);
-}
-
-.loja[data-store="zebike"] .bike-gallery-service {
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-  margin-block: calc(-1 * var(--gallery-pad-block)) clamp(28px, 4vw, 54px);
-  margin-inline: calc(50% - 50vw);
-  padding-block: clamp(9px, 1.3vw, 17px);
-  background: linear-gradient(110deg, rgb(255 255 255 / 0.05), transparent 70%), color-mix(in srgb, var(--zebike-sale-badge) 96%, transparent);
-  backdrop-filter: var(--zebike-glass-backdrop);
-  color: #fff;
-  font-size: clamp(1rem, 1.6vw, 1.3rem);
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.loja[data-store="zebike"] .bike-gallery-service-track {
-  display: flex;
-  flex: none;
-  width: 100%;
-}
-
-.loja[data-store="zebike"] .bike-gallery-service-item {
-  display: flex;
-  flex: 0 0 100%;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(12px, 2vw, 24px);
-  min-width: 0;
-  padding-inline: 24px;
-}
-
-.loja[data-store="zebike"] .bike-gallery-service-repeat {
-  display: none;
-}
-
-.loja[data-store="zebike"] .bike-gallery-service-highlight {
-  display: inline-block;
-  max-width: 100%;
-  color: #d7eeff;
-  font-weight: 800;
-  line-height: 1.25;
-  text-shadow: 0 1px 3px rgb(15 43 83 / 0.45);
-  transform-origin: center;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .loja[data-store="zebike"] .bike-gallery-service-track {
-    width: 200%;
-    animation: zebike-delivery-loop 16s linear infinite;
-  }
-
-  .loja[data-store="zebike"] .bike-gallery-service-item {
-    flex-basis: 50%;
-  }
-
-  .loja[data-store="zebike"] .bike-gallery-service-repeat {
-    display: flex;
-  }
-
-  .loja[data-store="zebike"] .bike-gallery-service-highlight {
-    animation: zebike-delivery-highlight 2.8s ease-in-out infinite;
-  }
-
-  @media (max-width: 700px) {
-    .loja[data-store="zebike"] .bike-gallery-service-track {
-      animation-duration: 7s;
-    }
-  }
-
-}
-
-@keyframes zebike-delivery-loop {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
-@keyframes zebike-delivery-highlight {
-  0%, 45%, 100% { transform: translateY(0) scale(1); }
-  14% { transform: translateY(-5px) scale(1.045); }
-  27% { transform: translateY(-2px) scale(1.015); }
-}
-
-.loja[data-store="zebike"] .bike-gallery-service .icon {
-  flex: none;
-  width: 29px;
-  height: 29px;
-}
-
-.loja[data-store="zebike"] .bike-gallery-delivery-vehicle {
-  position: relative;
-  display: block;
-  isolation: isolate;
-  flex: none;
-  width: clamp(96px, 12vw, 174px);
-  aspect-ratio: 3 / 2;
-}
-
-.loja[data-store="zebike"] .bike-gallery-service-image {
-  position: relative;
-  z-index: 1;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.loja[data-store="zebike"] :is(.bike-gallery-delivery-wheel, .bike-gallery-delivery-dust) {
-  display: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .loja[data-store="zebike"] .bike-gallery-delivery-wheel {
-    position: absolute;
-    z-index: 2;
-    display: block;
-    overflow: hidden;
-    border-radius: 50%;
-    translate: -50% -50%;
-    pointer-events: none;
-  }
-
-  /* Recortes dos aros da imagem de entrega em 720 × 480, com perspectiva lateral. */
-  .loja[data-store="zebike"] .bike-gallery-delivery-wheel-front {
-    left: 37.92%;
-    top: 84.38%;
-    width: 13.33%;
-    height: 20%;
-    transform: scaleX(0.74);
-    --delivery-wheel-size: 1014% 500%;
-    --delivery-wheel-position: 36.6% 93%;
-    --delivery-wheel-duration: 0.8s;
-  }
-
-  .loja[data-store="zebike"] .bike-gallery-delivery-wheel-rear {
-    left: 82.08%;
-    top: 82.92%;
-    width: 12.5%;
-    height: 18.75%;
-    transform: scaleX(0.75);
-    --delivery-wheel-size: 1067% 533%;
-    --delivery-wheel-position: 85.4% 90.5%;
-    --delivery-wheel-duration: 0.75s;
-  }
-
-  .loja[data-store="zebike"] .bike-gallery-delivery-wheel > span {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background-image: var(--delivery-vehicle-image);
-    background-size: var(--delivery-wheel-size);
-    background-position: var(--delivery-wheel-position);
-    background-repeat: no-repeat;
-    animation: zebike-wheel-roll var(--delivery-wheel-duration) linear infinite;
-  }
-
-  .loja[data-store="zebike"] .bike-gallery-delivery-dust {
-    position: absolute;
-    z-index: 0;
-    display: block;
-    left: 80%;
-    bottom: 1%;
-    width: 43%;
-    height: 28%;
-    pointer-events: none;
-  }
-
-  .loja[data-store="zebike"] .bike-gallery-delivery-dust > span {
-    position: absolute;
-    bottom: 4%;
-    left: 0;
-    width: 52%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: radial-gradient(ellipse, rgb(241 221 190 / 0.75) 10%, rgb(226 195 160 / 0.4) 42%, transparent 72%);
-    animation: zebike-delivery-dust 1.2s ease-out infinite;
-  }
-
-  .loja[data-store="zebike"] .bike-gallery-delivery-dust > span:nth-child(2) {
-    bottom: 12%;
-    animation-delay: -0.4s;
-  }
-
-  .loja[data-store="zebike"] .bike-gallery-delivery-dust > span:nth-child(3) {
-    bottom: 0;
-    animation-delay: -0.8s;
-  }
-}
-
-@keyframes zebike-wheel-roll {
-  to { transform: rotate(-1turn); }
-}
-
-@keyframes zebike-delivery-dust {
-  0% { transform: translate(0, 12%) scale(0.4); opacity: 0; }
-  22% { opacity: 0.75; }
-  100% { transform: translate(145%, -45%) scale(1.4); opacity: 0; }
 }
 
 .loja[data-store="zebike"] .bike-gallery-campaign {
@@ -779,18 +644,15 @@ html[data-store="zebike"]::-webkit-scrollbar {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 190px;
+  max-height: 250px;
   object-fit: contain;
 }
 
-.loja[data-store="zebike"] .bike-gallery-campaign-note {
-  margin-block-start: 14px;
-  color: var(--zebike-muted);
-  font-size: 0.95rem;
-  line-height: 1.5;
-}
-
-.loja[data-store="zebike"] :is(.bike-gallery-category, .bike-gallery-filters button:not(:is(:hover, [aria-pressed="true"]))) {
+.loja[data-store="zebike"]
+  :is(
+    .bike-gallery-category,
+    .bike-gallery-filters button:not(:is(:hover, [aria-pressed="true"]))
+  ) {
   color: var(--zebike-muted);
 }
 
@@ -810,26 +672,73 @@ html[data-store="zebike"]::-webkit-scrollbar {
   background-image: linear-gradient(145deg, var(--zebike-card-sheen), transparent 76%);
   backdrop-filter: var(--zebike-glass-backdrop);
   box-shadow: var(--zebike-glass-elevation);
-  transition: background-color 440ms ease-in-out, border-color 440ms ease-in-out, box-shadow 440ms ease-in-out, color 440ms ease-in-out;
+  transition:
+    background-color 440ms ease-in-out,
+    border-color 440ms ease-in-out,
+    box-shadow 440ms ease-in-out,
+    color 440ms ease-in-out;
 }
 
-.loja[data-store="zebike"] .bike-gallery[data-promotion] .bike-gallery-card:is(:hover, :focus-visible) {
+.loja[data-store="zebike"]
+  .bike-gallery[data-promotion]
+  .bike-gallery-card:is(:hover, :focus-visible) {
   --zebike-muted: var(--zebike-card-hover-muted);
   --zebike-card-action: #eef3fa;
   --contact-border: rgb(191 210 235 / 0.22);
   color: #fff;
   background-color: var(--zebike-card-hover);
   border-color: rgb(155 180 217 / 0.6);
-  box-shadow: 0 16px 38px var(--zebike-card-hover-shadow), inset 0 1px 0 rgb(236 244 255 / 0.28);
+  box-shadow:
+    0 16px 38px var(--zebike-card-hover-shadow),
+    inset 0 1px 0 rgb(236 244 255 / 0.28);
 }
 
-.loja[data-store="zebike"] .bike-gallery[data-promotion] .bike-gallery-card:is(:hover, :focus-visible) .bike-gallery-model {
+.loja[data-store="zebike"]
+  .bike-gallery[data-promotion]
+  .bike-gallery-card:is(:hover, :focus-visible)
+  .bike-gallery-model {
   color: #fff;
 }
 
 .loja[data-store="zebike"] .bike-gallery-photo {
-  background: radial-gradient(ellipse at 50% 61%, color-mix(in srgb, var(--catalog-model-highlight, var(--contact-border)) 40%, transparent), transparent 72%), color-mix(in srgb, var(--stage) 76%, transparent);
+  background:
+    radial-gradient(
+      ellipse at 50% 61%,
+      color-mix(in srgb, var(--catalog-model-highlight, var(--contact-border)) 40%, transparent),
+      transparent 72%
+    ),
+    color-mix(in srgb, var(--stage) 76%, transparent);
   padding-block-start: clamp(28px, 4vw, 42px);
+}
+
+.loja[data-store="zebike"] .bike-gallery-color-controls {
+  inset: 13px 13px auto;
+}
+
+.loja[data-store="zebike"] .bike-gallery-photo[data-color-options] {
+  padding-inline: clamp(30px, 4vw, 38px);
+}
+
+.loja[data-store="zebike"] .bike-gallery-preview-photo .bike-gallery-color-controls {
+  inset: 0 6px;
+  aspect-ratio: auto;
+}
+
+.loja[data-store="zebike"] .bike-gallery-preview-photo[data-color-options] {
+  padding-inline: clamp(44px, 4.5vw, 54px);
+}
+
+.loja[data-store="zebike"]
+  :is(.bike-gallery-photo, .bike-gallery-preview-photo)[data-color-options] {
+  background: radial-gradient(ellipse at 50% 55%, #f8fafd, #e0e9f3 85%);
+}
+
+.loja[data-store="zebike"] .bike-gallery-color-controls button {
+  color: #233650;
+}
+
+.loja[data-store="zebike"] .bike-gallery-color-controls button:hover {
+  color: #d7192b;
 }
 
 .loja[data-store="zebike"] .bike-gallery-discount {
@@ -851,7 +760,15 @@ html[data-store="zebike"]::-webkit-scrollbar {
   margin-inline: 4px;
 }
 
-.loja[data-store="zebike"] .bike-gallery-card :is(.bike-gallery-model, .bike-gallery-category, .catalog-offer-price s, .catalog-offer-price strong, .bike-gallery-offer-action) {
+.loja[data-store="zebike"]
+  .bike-gallery-card
+  :is(
+    .bike-gallery-model,
+    .bike-gallery-category,
+    .catalog-offer-price s,
+    .catalog-offer-price strong,
+    .bike-gallery-offer-action
+  ) {
   transition: color 440ms ease-in-out;
 }
 
@@ -870,7 +787,6 @@ html[data-store="zebike"]::-webkit-scrollbar {
 }
 
 .loja[data-store="zebike"] .catalog-offer-price s {
-  color: var(--zebike-muted);
   font-size: 0.88rem;
 }
 
@@ -891,7 +807,10 @@ html[data-store="zebike"]::-webkit-scrollbar {
   transition: background-color 440ms ease-in-out;
 }
 
-.loja[data-store="zebike"][data-theme="light"] .bike-gallery-card:is(:hover, :focus-visible) .catalog-offer-price strong {
+.loja[data-store="zebike"][data-theme="light"]
+  .bike-gallery-card:is(:hover, :focus-visible)
+  .catalog-offer-price
+  strong {
   background-color: rgb(255 255 255 / 0.94);
 }
 
@@ -914,18 +833,13 @@ html[data-store="zebike"]::-webkit-scrollbar {
   margin-block: 0 16px;
 }
 
-.loja[data-store="zebike"] .catalog-offer-notice {
-  margin: 5px 0 0;
-  color: var(--zebike-muted);
-  font-size: 0.8rem;
-  line-height: 1.4;
-}
-
 .loja[data-store="zebike"] :is(.bike-gallery-dialog, .overlay-panel) {
   background: var(--zebike-glass-gradient), var(--zebike-bar);
   backdrop-filter: var(--zebike-glass-backdrop);
   border-color: var(--zebike-glass-border);
-  box-shadow: 0 20px 70px var(--zebike-glass-shadow), inset 0 1px 0 var(--zebike-glass-border);
+  box-shadow:
+    0 20px 70px var(--zebike-glass-shadow),
+    inset 0 1px 0 var(--zebike-glass-border);
 }
 
 .loja[data-store="zebike"] .bike-gallery-close {
@@ -940,7 +854,8 @@ html[data-store="zebike"]::-webkit-scrollbar {
   border-color: var(--zebike-glass-border);
 }
 
-.loja[data-store="zebike"][data-theme="dark"] .bike-gallery-preview-photo {
+.loja[data-store="zebike"][data-theme="dark"]
+  .bike-gallery-preview-photo:not([data-color-options]) {
   background: radial-gradient(ellipse at 50% 60%, rgb(220 233 255 / 0.18), transparent 70%);
 }
 
@@ -1068,5 +983,26 @@ a.store-whatsapp-float:hover :is(.store-whatsapp-icon, .store-whatsapp-label) {
   }
   .loja[data-store="zebike"] .bike-gallery-mascot-wrap {
     width: clamp(86px, 26vw, 118px);
+  }
+}
+
+.loja[data-store="zebike"] :is(#produtos, #bicicletas, #servicos, #galeria) {
+  scroll-margin-top: var(--zebike-nav-height);
+}
+
+.loja[data-store="zebike"] .site-nav .nav-links > a:hover {
+  color: var(--zebike-nav-accent);
+}
+
+@media (max-width: 360px) {
+  .loja[data-store="zebike"] .site-nav {
+    --zebike-logo-inset: 12px;
+    padding-inline: 12px;
+  }
+}
+
+@media (max-width: 460px) {
+  .loja[data-store="zebike"][data-stage-in-view="false"] .store-whatsapp-label {
+    display: none;
   }
 }

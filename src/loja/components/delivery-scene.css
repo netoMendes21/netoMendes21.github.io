@@ -1,0 +1,163 @@
+.delivery-scene {
+  --scene-height: clamp(118px, 11.5vw, 158px);
+  /* A casa alinha com a margem do conteúdo da página. */
+  --house-left: max(clamp(24px, 4.5vw, 64px), calc((100vw - 1180px) / 2));
+  /* Só para o script ler a margem da casa já convertida em pixels. */
+  scroll-margin-inline-start: var(--house-left);
+  position: relative;
+  overflow: hidden;
+  margin-inline: calc(50% - 50vw);
+  /* Desconta o espaço interno da galeria e deixa um respiro abaixo da vitrine. */
+  margin-block: calc(clamp(32px, 4vw, 56px) - var(--gallery-pad-block)) clamp(48px, 4vw, 54px);
+  padding-block-start: 12px;
+  color: var(--ink);
+}
+
+.delivery-stage {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--scene-height);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.delivery-text {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(var(--house-left) + var(--scene-height) * 2.78)
+    max(clamp(24px, 4.5vw, 64px), calc((100vw - 1180px) / 2));
+  display: grid;
+  align-items: center;
+}
+
+.delivery-message {
+  grid-area: 1 / 1;
+  margin: 0;
+  font-size: clamp(1.2rem, 2.1vw, 1.85rem);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.delivery-message-highlight {
+  color: var(--zebike-sale);
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 3.6vw, 3.2rem);
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.delivery-scene:not([data-still]) .delivery-message-highlight {
+  clip-path: inset(0 100% 0 0);
+}
+
+.delivery-scene[data-still] .delivery-text {
+  align-content: center;
+  gap: 6px;
+}
+
+.delivery-scene[data-still] .delivery-message {
+  grid-area: auto;
+}
+
+.delivery-scene[data-still] .delivery-message-highlight {
+  font-size: clamp(1.3rem, 2.4vw, 2.1rem);
+}
+
+.delivery-road {
+  stroke: color-mix(in srgb, var(--ink) 38%, transparent);
+  stroke-width: 2.5;
+  stroke-dasharray: 16 11;
+}
+
+.delivery-stage :is(.ink-fill, .ink-line, .ink-line-thin) {
+  stroke: #161415;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.delivery-stage :is(.ink-line, .ink-line-thin) {
+  fill: none;
+}
+
+.delivery-stage .ink-line-thin {
+  stroke-width: 1.5;
+}
+
+.delivery-plate {
+  fill: #fff;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-style: italic;
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+.bike-tyre {
+  fill: #fff;
+  stroke: #161415;
+  stroke-width: 3;
+}
+
+.bike-spokes {
+  stroke: #8d9aab;
+  stroke-width: 1;
+}
+
+.delivery-stage :is(.bike-frame, .bike-frame-ink, .bike-bar) {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.bike-frame-ink {
+  stroke: #161415;
+  stroke-width: 5.4;
+}
+
+.bike-frame {
+  stroke: #ffd34d;
+  stroke-width: 2.8;
+}
+
+.bike-bar {
+  stroke: #161415;
+  stroke-width: 3;
+}
+
+/* Em telas estreitas a frase fica acima da cena. */
+@media (max-width: 900px) {
+  .delivery-scene {
+    --scene-height: 104px;
+    /* Centraliza o conjunto casa + caminhonete, que ocupa cerca de 266 px. */
+    --house-left: max(10px, calc(50vw - 133px));
+    padding-block-start: 16px;
+  }
+
+  .delivery-text {
+    position: relative;
+    inset: auto;
+    min-height: 3.2rem;
+    padding-inline: clamp(24px, 4.5vw, 64px);
+    text-align: center;
+    justify-items: center;
+  }
+
+  .delivery-message {
+    width: 100%;
+    font-size: clamp(1.05rem, 4.4vw, 1.5rem);
+  }
+
+  .delivery-message-highlight {
+    font-size: clamp(1.45rem, 7vw, 2.6rem);
+  }
+
+  .delivery-stage {
+    margin-block-start: 4px;
+  }
+}

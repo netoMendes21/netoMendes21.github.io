@@ -1,0 +1,498 @@
+/*
+ * Movimento da Zé Bike.
+ * Uma regra só: o que anda, roda. As bikes chegam pela esquerda, as rodas
+ * giram conforme a distância percorrida e tudo termina numa freada.
+ * As animações dependem de data-motion="on", ausente para quem pede menos
+ * movimento no sistema.
+ */
+
+.loja[data-store="zebike"] {
+  --brake: cubic-bezier(0.16, 0.84, 0.3, 1);
+}
+
+/* ------------------------------------------------------------- vitrine */
+
+/* As bikes ficam no chão: quem dá vida à cena são as rodas. */
+.stage[data-store="zebike"] .bike .bike-float,
+.stage[data-store="zebike"] .bike.is-active::after {
+  animation: none;
+}
+
+.stage[data-store="zebike"] .bike-float {
+  display: grid;
+  align-items: end;
+}
+
+.stage[data-store="zebike"] .bike::after {
+  bottom: -2.5%;
+}
+
+/* Faixa da pista: anda junto com a bike central. */
+.stage-road {
+  --dash: calc(var(--road-step, 400px) / 6);
+  position: absolute;
+  inset: calc(var(--lineup-image-bottom) + 1px) 0 auto;
+  z-index: 1;
+  height: 3px;
+  background: linear-gradient(90deg, var(--ink) 52%, transparent 52%) var(--road-offset, 0) 0 /
+    var(--dash) 100% repeat-x;
+  opacity: 0.2;
+  mask-image: linear-gradient(90deg, transparent, #000 14% 86%, transparent);
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+/* A ficha tem o próprio botão do WhatsApp: a pista e o botão flutuante saem de cena. */
+.loja[data-sheet-open] .stage-road {
+  opacity: 0;
+}
+
+.loja[data-store="zebike"] .store-whatsapp-float {
+  transition:
+    opacity 220ms ease,
+    visibility 220ms;
+}
+
+.loja[data-store="zebike"][data-stage-in-view="true"][data-sheet-open] .store-whatsapp-float {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* Preço em destaque, na mesma linha do nome do modelo. */
+.hero-offer {
+  position: absolute;
+  z-index: 3;
+  top: var(--zebike-title-top);
+  right: calc(var(--frame-x) + 71 * var(--u));
+  display: grid;
+  justify-items: end;
+  margin: 0;
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.hero-offer[data-hidden] {
+  opacity: 0;
+}
+
+.hero-offer strong {
+  color: var(--zebike-sale);
+  font-size: clamp(34px, 66 * var(--u), 72px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.hero-offer-old,
+.loja[data-store="zebike"] .catalog-offer-price s {
+  position: relative;
+  color: var(--zebike-muted);
+  text-decoration: none;
+}
+
+.hero-offer-old {
+  justify-self: end;
+  margin-block-end: 0.35em;
+  font-size: clamp(16px, 23 * var(--u), 25px);
+  font-weight: 600;
+}
+
+.loja[data-store="zebike"] .catalog-offer-price s {
+  justify-self: start;
+}
+
+.hero-offer-old::after,
+.loja[data-store="zebike"] .catalog-offer-price s::after {
+  content: "";
+  position: absolute;
+  inset: 52% -0.15em auto;
+  height: max(1.5px, 0.085em);
+  background: var(--zebike-sale);
+  rotate: -5deg;
+  transform-origin: left;
+}
+
+.stage[data-store="zebike"][data-mobile="true"] .hero-offer {
+  top: var(--zebike-offer-top);
+  right: auto;
+  left: calc(var(--frame-x) + 24 * var(--u));
+  justify-items: start;
+}
+
+.stage[data-store="zebike"][data-mobile="true"] .hero-offer-old {
+  justify-self: start;
+}
+
+.stage[data-store="zebike"][data-mobile="true"] .hero-offer strong {
+  font-size: var(--zebike-offer-size);
+}
+
+.stage[data-store="zebike"][data-mobile="true"] .lineup-controls .dots {
+  display: flex;
+}
+
+/* Em telas baixas o preço não disputa espaço com o botão do WhatsApp. */
+@media (max-height: 880px) {
+  .stage[data-store="zebike"][data-mobile="false"] .hero-offer {
+    right: max(calc(var(--frame-x) + 71 * var(--u)), 250px);
+  }
+}
+
+/* ---------------------------------------------------------------- menu */
+.loja[data-store="zebike"] .site-nav:not([data-menu-collapsed]) .nav-links > a[aria-current] {
+  color: var(--zebike-nav-accent);
+}
+
+.loja[data-store="zebike"]
+  .site-nav:not([data-menu-collapsed])
+  .nav-links
+  > a[aria-current]::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* ------------------------------------------------------------- galeria */
+.bike-ride {
+  will-change: transform;
+}
+
+.bike-ride[data-waiting] {
+  visibility: hidden;
+}
+
+/* A mistura com o fundo fica no quadro que se move, senão o branco da foto aparece. */
+.loja[data-store="zebike"]
+  :is(.bike-gallery-photo, .bike-gallery-preview-photo)[data-color-options]
+  .bike-ride {
+  grid-area: 1 / 1;
+  mix-blend-mode: multiply;
+}
+
+.loja[data-store="zebike"] .bike-ride .rolling-bike > img {
+  height: auto;
+  transform: none;
+  transition: none;
+}
+
+.loja[data-store="zebike"] .bike-gallery-preview-photo {
+  overflow: hidden;
+}
+
+.loja[data-store="zebike"] .bike-gallery-color-label .bike-gallery-color-count {
+  float: right;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.loja[data-store="zebike"] .bike-gallery-card .bike-gallery-offer-action .icon {
+  transition: translate 300ms var(--brake);
+}
+
+.loja[data-store="zebike"]
+  .bike-gallery-card:is(:hover, :focus-visible)
+  .bike-gallery-offer-action
+  .icon {
+  translate: 4px 0;
+}
+
+/* Fora da vitrine o rótulo do WhatsApp recolhe para não cobrir os cartões. */
+.loja[data-store="zebike"] .store-whatsapp-label {
+  transition:
+    opacity 220ms ease,
+    translate 320ms var(--brake),
+    visibility 220ms;
+}
+
+.loja[data-store="zebike"][data-stage-in-view="false"]
+  .store-whatsapp-float:not(:hover, :focus-visible)
+  .store-whatsapp-label {
+  visibility: hidden;
+  opacity: 0;
+  translate: 14px 0;
+}
+
+.loja[data-store="zebike"][data-stage-in-view="false"] .store-whatsapp-float {
+  pointer-events: none;
+}
+
+.loja[data-store="zebike"][data-stage-in-view="false"] .store-whatsapp-icon {
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Títulos: a palavra em vermelho chega embalada e freia. */
+  .loja[data-motion="on"] [data-reveal="heading"] em {
+    display: inline-block;
+    opacity: 0;
+    transform: translateX(-0.9em) skewX(-16deg);
+  }
+
+  .loja[data-motion="on"] [data-reveal="heading"][data-seen] em {
+    opacity: 1;
+    transform: none;
+    transition:
+      transform 700ms var(--brake),
+      opacity 260ms ease;
+  }
+
+  /* Preço antigo riscado e etiqueta carimbada quando a bike para no cartão. */
+  .hero-offer-old::after {
+    animation: zebike-strike 380ms 260ms var(--brake) both;
+  }
+
+  .loja[data-motion="on"] .bike-gallery-grid > li .catalog-offer-price s::after {
+    transform: scaleX(0);
+  }
+
+  .loja[data-motion="on"] .bike-gallery-grid > li[data-seen] .catalog-offer-price s::after {
+    transform: none;
+    transition: transform 420ms 720ms var(--brake);
+  }
+
+  .loja[data-motion="on"] .bike-gallery-grid > li .bike-gallery-discount {
+    opacity: 0;
+  }
+
+  .loja[data-motion="on"] .bike-gallery-grid > li[data-seen] .bike-gallery-discount {
+    animation: zebike-stamp 360ms 760ms var(--brake) both;
+  }
+
+  /* Mascote: olha para a esquerda, então entra pela direita. Só fala depois de parar. */
+  .loja[data-motion="on"] [data-reveal="mascot"] .bike-gallery-mascot {
+    opacity: 0;
+    transform: translateX(90px);
+  }
+
+  .loja[data-motion="on"] [data-reveal="mascot"][data-seen] .bike-gallery-mascot {
+    animation: zebike-mascot-ride 1050ms var(--brake) both;
+    transform-origin: 17% 97%;
+  }
+
+  .loja[data-motion="on"] [data-reveal="mascot"] .bike-gallery-mascot-speech {
+    opacity: 0;
+  }
+
+  .loja[data-motion="on"] [data-reveal="mascot"][data-seen] .bike-gallery-mascot-speech {
+    animation: zebike-speech 420ms 820ms var(--brake) both;
+  }
+
+  /* Produtos deslizam para dentro da foto; a oficina abre como uma porta de correr. */
+  .loja[data-motion="on"] [data-reveal="product"] img {
+    opacity: 0;
+    translate: -34% 0;
+  }
+
+  .loja[data-motion="on"] [data-reveal="product"][data-seen] img {
+    opacity: 1;
+    translate: none;
+    transition:
+      translate 820ms var(--brake),
+      opacity 260ms ease,
+      scale 440ms ease;
+  }
+
+  .loja[data-motion="on"]
+    .store-product-grid
+    > li:nth-child(3n + 2)
+    [data-reveal="product"][data-seen]
+    img {
+    transition-delay: 90ms, 90ms, 0ms;
+  }
+
+  .loja[data-motion="on"]
+    .store-product-grid
+    > li:nth-child(3n)
+    [data-reveal="product"][data-seen]
+    img {
+    transition-delay: 180ms, 180ms, 0ms;
+  }
+
+  .loja[data-motion="on"] [data-reveal="workshop"] img {
+    clip-path: inset(0 100% 0 0);
+    scale: 1.12;
+  }
+
+  .loja[data-motion="on"] [data-reveal="workshop"][data-seen] img {
+    clip-path: inset(0);
+    scale: 1;
+    transition:
+      clip-path 900ms var(--brake),
+      scale 1300ms var(--brake);
+  }
+
+  /* Ficha técnica: abre a partir do cartão e fecha mais rápido do que abre. */
+  .loja[data-motion="on"] .bike-gallery-dialog[open] {
+    animation: zebike-dialog 360ms var(--brake) both;
+  }
+
+  .loja[data-motion="on"] .bike-gallery-dialog[open]::backdrop {
+    animation: zebike-fade 240ms ease both;
+  }
+
+  .loja[data-motion="on"] .bike-gallery-dialog[data-closing] {
+    opacity: 0;
+    animation: zebike-dialog-out 170ms ease-in both;
+  }
+
+  .loja[data-motion="on"] .bike-gallery-dialog[data-closing]::backdrop {
+    animation: zebike-fade-out 170ms ease both;
+  }
+
+  .loja[data-motion="on"] .catalog-details .catalog-sheet {
+    animation: zebike-sheet 380ms 100ms var(--brake) both;
+  }
+
+  .loja[data-motion="on"] .store-theme-toggle .icon {
+    animation: zebike-theme 420ms var(--brake);
+  }
+
+  .loja[data-motion="on"] .site-nav[data-menu-collapsed] .nav-links:not([hidden]) {
+    animation: zebike-menu 240ms var(--brake);
+    transform-origin: 80% 0;
+  }
+}
+
+@keyframes zebike-strike {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes zebike-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.7) rotate(-14deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.94) rotate(-3deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-3deg);
+  }
+}
+
+@keyframes zebike-mascot-ride {
+  0% {
+    opacity: 0;
+    transform: translateX(90px) rotate(7deg);
+  }
+  25% {
+    opacity: 1;
+  }
+  62% {
+    transform: translateX(0) rotate(-4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes zebike-speech {
+  from {
+    opacity: 0;
+    transform: rotate(4deg) scale(0.5);
+  }
+  60% {
+    opacity: 1;
+    transform: rotate(-8deg) scale(1.05);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-6deg);
+  }
+}
+
+@keyframes zebike-sheet {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+
+@keyframes zebike-dialog {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.965);
+  }
+}
+
+@keyframes zebike-dialog-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+
+@keyframes zebike-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes zebike-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes zebike-theme {
+  from {
+    opacity: 0;
+    transform: rotate(-70deg) scale(0.6);
+  }
+}
+
+@keyframes zebike-menu {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+}
+
+/* ------------------------------------------------------- ficha técnica */
+
+/* Fundo opaco: sobre a cortina escura o vidro deixava a ficha acinzentada. */
+.loja[data-store="zebike"] .bike-gallery-dialog {
+  background: linear-gradient(155deg, var(--zebike-bg-start), var(--zebike-bg-mid) 130%);
+  backdrop-filter: none;
+}
+
+.loja[data-store="zebike"] .bike-gallery-dialog::backdrop {
+  background: rgb(10 22 42 / 0.68);
+}
+
+/* No "Voltar" o cartão some na hora; a bike termina o caminho sozinha. */
+.stage[data-store="zebike"] .open-layer {
+  transition:
+    opacity 130ms ease-out,
+    visibility 130ms;
+}
+
+.loja[data-store="zebike"]:not([data-sheet-open]) .open-layer {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Contorno claro para o mascote não se perder no fundo escuro. */
+.loja[data-store="zebike"][data-theme="dark"] .bike-gallery-mascot {
+  filter: drop-shadow(0 0 1px #dbe6f5) drop-shadow(0 0 1px #dbe6f5);
+}
+
+.loja[data-store="zebike"] .catalog-cta:not(.catalog-cta-secondary) .icon {
+  filter: brightness(0) invert(1);
+}
+
+@media (max-width: 340px) {
+  .loja[data-store="zebike"] .store-whatsapp-label {
+    display: none;
+  }
+}

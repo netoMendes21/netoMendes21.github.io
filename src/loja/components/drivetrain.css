@@ -1,0 +1,63 @@
+/* Título e transmissão dividem a linha: um nunca passa por cima do outro. */
+.store-services-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(24px, 4vw, 56px);
+}
+
+.store-services-heading-text {
+  min-width: 0;
+}
+
+/* Em duas linhas, a cedilha não encosta no acento de baixo. */
+.store-services-heading h2 {
+  line-height: 1.1;
+}
+
+.drivetrain {
+  flex: none;
+  width: clamp(270px, 35vw, 460px);
+  height: clamp(104px, 11.5vw, 150px);
+  filter: drop-shadow(0 7px 7px rgb(12 26 48 / 0.28));
+  pointer-events: none;
+}
+
+.drivetrain svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.drivetrain-gear {
+  stroke: #2b3037;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+.drivetrain-groove {
+  fill: none;
+  stroke: rgb(43 48 55 / 0.35);
+  stroke-width: 1.2;
+}
+
+.drivetrain-notches {
+  stroke: #8b95a2;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+/* No celular a transmissão ocupa uma faixa própria, acima do título. */
+@media (max-width: 820px) {
+  .store-services-heading {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 26px;
+  }
+
+  .drivetrain {
+    width: 100%;
+    height: clamp(84px, 24vw, 128px);
+  }
+}

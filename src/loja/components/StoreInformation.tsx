@@ -19,9 +19,14 @@ const GREETING_TEXT = [
 ].join(", ");
 
 function overlaps(first: DOMRect, second: DOMRect) {
-  return second.width > 0 && second.height > 0 &&
-    first.left < second.right && first.right > second.left &&
-    first.top < second.bottom && first.bottom > second.top;
+  return (
+    second.width > 0 &&
+    second.height > 0 &&
+    first.left < second.right &&
+    first.right > second.left &&
+    first.top < second.bottom &&
+    first.bottom > second.top
+  );
 }
 
 function clipTo(rect: DOMRect, boundary: DOMRect) {
@@ -61,7 +66,11 @@ function StoreGreeting({ avatar, message }: NonNullable<StoreInformation["greeti
         return Array.from(range.getClientRects(), (line) => visibleBounds(item, line));
       });
       const obstacles = [...controls, ...text];
-      setObstructed(parts.some((part) => part.top < 0 || obstacles.some((obstacle) => overlaps(part, obstacle))));
+      setObstructed(
+        parts.some(
+          (part) => part.top < 0 || obstacles.some((obstacle) => overlaps(part, obstacle)),
+        ),
+      );
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(measure);
@@ -76,7 +85,13 @@ function StoreGreeting({ avatar, message }: NonNullable<StoreInformation["greeti
     const contentObserver = new MutationObserver(schedule);
     if (cards) contentObserver.observe(cards, { childList: true });
     const stage = store.querySelector(".stage");
-    if (stage) contentObserver.observe(stage, { childList: true, subtree: true, attributes: true, attributeFilter: ["inert"] });
+    if (stage)
+      contentObserver.observe(stage, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["inert"],
+      });
     window.addEventListener("scroll", schedule, { capture: true, passive: true });
     window.addEventListener("resize", schedule);
     measure();
@@ -97,25 +112,53 @@ function StoreGreeting({ avatar, message }: NonNullable<StoreInformation["greeti
   );
 }
 
-export function StoreFooter({ information, hideUnconfirmedHours, priceModel, promotionMoney }: {
+export function StoreFooter({
+  information,
+  hideUnconfirmedHours,
+  priceModel,
+  promotionMoney,
+}: {
   information: StoreInformation;
   hideUnconfirmedHours?: boolean;
   priceModel?: CatalogBike;
   promotionMoney?: Intl.NumberFormat;
 }) {
-  const { greeting, street, city, postalCode, mapsUrl, openingHours, email, phone, whatsappNumber, whatsappUrl, whatsappIconOnly } = information;
+  const {
+    greeting,
+    street,
+    city,
+    postalCode,
+    mapsUrl,
+    openingHours,
+    email,
+    phone,
+    whatsappNumber,
+    whatsappUrl,
+    physicalStoreWhatsapp,
+    whatsappIconOnly,
+  } = information;
   const hours = openingHours?.trim();
   const hasConfirmedHours = Boolean(hours && hours.toLocaleLowerCase("pt-BR") !== "a confirmar");
-  const floatingWhatsAppUrl = whatsappUrl && priceModel ? whatsappPriceLink(whatsappUrl, priceModel, promotionMoney) : whatsappUrl;
+  const floatingWhatsAppUrl =
+    whatsappUrl && priceModel
+      ? whatsappPriceLink(whatsappUrl, priceModel, promotionMoney)
+      : whatsappUrl;
   const priceAction = promotionMoney && priceModel?.offer ? "Consultar oferta" : "Consultar preço";
   const whatsAppLabel = priceModel
     ? `${priceAction} de ${priceModel.brand} ${priceModel.name} no WhatsApp`
-    : whatsappIconOnly ? "Contato pelo WhatsApp" : "Tire suas dúvidas pelo WhatsApp";
+    : whatsappIconOnly
+      ? "Contato pelo WhatsApp"
+      : "Tire suas dúvidas pelo WhatsApp";
   const locality = [city, postalCode && `CEP ${postalCode}`].filter(Boolean).join(" · ");
   const address = (
     <>
       {street}
-      {locality && <><br />{locality}</>}
+      {locality && (
+        <>
+          <br />
+          {locality}
+        </>
+      )}
     </>
   );
   const whatsappContent = (
@@ -126,7 +169,9 @@ export function StoreFooter({ information, hideUnconfirmedHours, priceModel, pro
           {!whatsappUrl && <small>WhatsApp a confirmar</small>}
         </span>
       )}
-      <span className="store-whatsapp-icon"><IconWhatsApp /></span>
+      <span className="store-whatsapp-icon">
+        <IconWhatsApp />
+      </span>
     </>
   );
 
@@ -137,9 +182,17 @@ export function StoreFooter({ information, hideUnconfirmedHours, priceModel, pro
           <h2>Endereço</h2>
           {street ? (
             <address>
-              {mapsUrl ? <a href={mapsUrl} target="_blank" rel="noopener noreferrer">{address}</a> : address}
+              {mapsUrl ? (
+                <a href={mapsUrl} target="_blank" rel="noopener noreferrer">
+                  {address}
+                </a>
+              ) : (
+                address
+              )}
             </address>
-          ) : <p>A confirmar</p>}
+          ) : (
+            <p>A confirmar</p>
+          )}
         </div>
         {(!hideUnconfirmedHours || hasConfirmedHours) && (
           <div>
@@ -157,17 +210,40 @@ export function StoreFooter({ information, hideUnconfirmedHours, priceModel, pro
                 </a>
               </p>
             )}
-            {phone && <p><a href={`tel:+55${phone.replace(/\D/g, "")}`}>Telefone: {phone}</a></p>}
-            {email && <p><a href={`mailto:${email}`}>{email}</a></p>}
+            {physicalStoreWhatsapp && (
+              <p>
+                <a href={physicalStoreWhatsapp.url} target="_blank" rel="noopener noreferrer">
+                  Loja física: {physicalStoreWhatsapp.number}
+                </a>
+              </p>
+            )}
+            {phone && (
+              <p>
+                <a href={`tel:+55${phone.replace(/\D/g, "")}`}>Telefone: {phone}</a>
+              </p>
+            )}
+            {email && (
+              <p>
+                <a href={`mailto:${email}`}>{email}</a>
+              </p>
+            )}
           </div>
         )}
       </footer>
       {greeting && <StoreGreeting {...greeting} />}
       {floatingWhatsAppUrl ? (
-        <a className="store-whatsapp-float" href={floatingWhatsAppUrl} target="_blank" rel="noopener noreferrer" aria-label={whatsAppLabel}>
+        <a
+          className="store-whatsapp-float"
+          href={floatingWhatsAppUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={whatsAppLabel}
+        >
           {whatsappContent}
         </a>
-      ) : <div className="store-whatsapp-float">{whatsappContent}</div>}
+      ) : (
+        <div className="store-whatsapp-float">{whatsappContent}</div>
+      )}
     </>
   );
 }

@@ -8,10 +8,10 @@ export function whatsappMessage(url: string, message: string): string {
 
 export function whatsappPriceLink(
   url: string,
-  model: Pick<CatalogBike, "brand" | "name" | "offer">,
+  model: Pick<CatalogBike, "brand" | "name" | "offer" | "color">,
   promotionMoney?: Intl.NumberFormat,
 ): string {
-  const name = `${model.brand} ${model.name}`;
+  const name = `${model.brand} ${model.name}${model.color ? `, na cor ${model.color}` : ""}`;
   if (!promotionMoney) return whatsappMessage(url, `Oi! Quero saber o preço da ${name}.`);
 
   const price = model.offer
