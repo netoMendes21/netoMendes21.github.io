@@ -4,11 +4,10 @@ Cada loja é **uma pasta** dentro de `src/lojas/`. O nome da pasta vira a rota d
 
 | Pasta                     | Endereço                                   |
 | ------------------------- | ------------------------------------------ |
-| `src/lojas/rdbike/`        | `https://netomendes21.github.io/rdbike/`   |
 | `src/lojas/zebike/`        | `https://netomendes21.github.io/zebike/`   |
 | `src/lojas/lmbike/`        | `https://netomendes21.github.io/lmbike/`   |
 
-- A rota aceita maiúsculas e minúsculas (`/RDBike` também abre a RD Bike Shop).
+- A rota aceita maiúsculas e minúsculas (`/ZeBike` também abre a Zé Bike).
 - Use nomes **sem espaço e sem acento** na pasta (ex.: `BikeCenterNiteroi`).
 - Pastas que começam com `_` são ignoradas (bom para rascunho).
 - A loja é **independente** do portfólio: tem título, favicon, fontes, cores e
