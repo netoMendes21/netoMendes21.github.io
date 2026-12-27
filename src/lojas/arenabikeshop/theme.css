@@ -1,0 +1,8 @@
+/* Arena Bike Shop: cores da logo. */
+.loja[data-store="arenabikeshop"] {
+  --store-bar: #2b2c2e;
+  --store-bar-ink: #f3f3f3;
+  --brand: #c8420f;
+  --brand-bright: #ff7140;
+  --logo-size: clamp(50px, 4.8vw, 64px);
+}

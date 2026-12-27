@@ -1,0 +1,15 @@
+/* Bike Point: cores da logo. */
+.loja[data-store="bikepointsc"] {
+  --store-bar: #ffdf02;
+  --store-bar-ink: #17150c;
+  --brand: #ffdf02;
+  --brand-ink: #17150c;
+  --brand-text: #17150c;
+  --brand-mark: #ffdf02;
+  --brand-bright: #17150c;
+  --footer-bar: #17150c;
+  --footer-ink: #f7f4e6;
+  --footer-link: #ffdf02;
+  --title-style: normal;
+  --logo-size: clamp(50px, 4.8vw, 64px);
+}

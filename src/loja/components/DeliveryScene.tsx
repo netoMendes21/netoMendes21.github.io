@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type CSSProperties } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { clamp, lerp, out3 } from "../engine/math.ts";
 import "./delivery-scene.css";
 
@@ -33,10 +33,12 @@ interface DeliverySceneProps {
   notice: string;
   highlight?: string;
   driver?: string;
+  /** Nome da loja na lateral da caminhonete. */
+  plate?: string;
   reduced: boolean;
 }
 
-export function DeliveryScene({ notice, highlight, driver, reduced }: DeliverySceneProps) {
+export function DeliveryScene({ notice, highlight, driver, plate, reduced }: DeliverySceneProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const clock = useRef(0);
@@ -223,12 +225,7 @@ export function DeliveryScene({ notice, highlight, driver, reduced }: DeliverySc
   }, [reduced]);
 
   return (
-    <div
-      className="delivery-scene"
-      ref={rootRef}
-      data-still={reduced || undefined}
-      style={{ "--ground": GROUND / HEIGHT } as CSSProperties}
-    >
+    <div className="delivery-scene" ref={rootRef} data-still={reduced || undefined}>
       <p className="sr-only">
         {notice}. {highlight}
       </p>
@@ -334,9 +331,11 @@ export function DeliveryScene({ notice, highlight, driver, reduced }: DeliverySc
             <path className="ink-line" d="M93-63h17l11 20H93Z" />
             <path className="ink-line-thin" d="M88-38v20M125-38v20M113-33h6" />
             <path d="M7-20h139v2.5H7Z" fill="#fff" />
-            <text className="delivery-plate" x="65" y="-25">
-              Zé Bike
-            </text>
+            {plate && (
+              <text className="delivery-plate" x="65" y="-25">
+                {plate}
+              </text>
+            )}
             <path className="ink-fill" d="M141-37h7v7h-7Z" fill="#ffd34d" />
             <path className="ink-fill" d="M134-18h17v5h-17Z" fill="#fff" />
             <path className="ink-fill" d="M2-18h11v5H2Z" fill="#fff" />

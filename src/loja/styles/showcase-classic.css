@@ -1,0 +1,212 @@
+/*
+ * Vitrines paradas, com menu dentro do palco:
+ *   "simple"  → carrossel com contador e botão "Ver ficha técnica" (padrão)
+ *   "gallery" → carrossel com setas nas laterais e galeria abaixo
+ */
+
+.stage:is([data-showcase="simple"], [data-showcase="gallery"]) {
+  --logo-size: clamp(58px, 5.5vw, 72px);
+  --nav-padding: clamp(8px, calc(10 * var(--u)), 12px);
+  --nav-height: calc(var(--logo-size) + 2 * var(--nav-padding));
+}
+
+.stage:is([data-showcase="simple"], [data-showcase="gallery"]) .site-nav {
+  background: var(--store-bar);
+  color: var(--store-bar-ink);
+  --ink: var(--store-bar-ink);
+  --on: var(--store-bar-ink);
+}
+
+.stage:is([data-showcase="simple"], [data-showcase="gallery"]) .site-nav .catalog-emblem {
+  width: var(--logo-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  padding: calc(var(--logo-size) * 0.065);
+}
+
+.stage:is([data-showcase="simple"], [data-showcase="gallery"]) .site-nav .nav-links {
+  gap: clamp(10px, 1.35vw, 24px);
+  font-size: clamp(13px, calc(16 * var(--u)), 17px);
+}
+
+.stage:is([data-showcase="simple"], [data-showcase="gallery"]) .site-nav .catalog-nav-instagram {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+}
+
+.stage:is([data-showcase="simple"], [data-showcase="gallery"])
+  .site-nav
+  .catalog-nav-instagram::after {
+  bottom: calc(50% - 1.08em);
+}
+
+.stage:is([data-showcase="simple"], [data-showcase="gallery"])
+  .site-nav
+  .catalog-nav-instagram
+  .icon {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+}
+
+.stage:is([data-showcase="simple"], [data-showcase="gallery"])
+  :is(.stage-glow, .watermark, .pill-copy .model-label) {
+  display: none;
+}
+
+.stage:is([data-showcase="simple"], [data-showcase="gallery"]) :is(.pill-copy, .open-copy) {
+  --on: var(--ink);
+}
+
+.stage:is([data-showcase="simple"], [data-showcase="gallery"]) .pill:focus-visible ~ .add-closed {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage:is([data-showcase="simple"], [data-showcase="gallery"]) .bike .bike-float {
+    animation: bike-drift 5.6s ease-in-out infinite;
+  }
+
+  .stage:is([data-showcase="simple"], [data-showcase="gallery"]) .bike:nth-child(2n) .bike-float {
+    animation-delay: -2.2s;
+  }
+
+  .stage:is([data-showcase="simple"], [data-showcase="gallery"]) .bike:nth-child(3n) .bike-float {
+    animation-duration: 6.4s;
+  }
+}
+
+@keyframes bike-drift {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.3%);
+  }
+}
+
+.stage:is([data-showcase="simple"], [data-showcase="gallery"])[data-mobile="true"] {
+  --logo-size: 56px;
+}
+
+.stage:is([data-showcase="simple"], [data-showcase="gallery"])[data-mobile="true"]
+  .catalog-store-name {
+  font-size: clamp(17px, 5.4vw, 23px);
+}
+
+.stage:is([data-showcase="simple"], [data-showcase="gallery"])[data-mobile="true"]
+  .site-nav
+  .catalog-nav-instagram {
+  gap: 0.32em;
+  min-height: 44px;
+}
+
+.stage:is([data-showcase="simple"], [data-showcase="gallery"])[data-mobile="true"]
+  .site-nav
+  .catalog-nav-instagram
+  .icon {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.stage:is([data-showcase="simple"], [data-showcase="gallery"])[data-mobile="true"]
+  .open-copy
+  .price {
+  top: calc(var(--nav-height) + 6px);
+}
+
+.loja:is([data-showcase="simple"], [data-showcase="gallery"]) .store-footer h2 {
+  color: #fff;
+}
+
+/* ---------------------------------------------------- somente "simple" */
+
+/*
+ * Cores que o tema da loja define, além das de catalog.css:
+ *   --store-logo-background, --store-bar-border, --store-link-hover,
+ *   --store-float-hover, --store-focus
+ */
+.stage[data-showcase="simple"] .site-nav {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.stage[data-showcase="simple"] .site-nav .catalog-emblem {
+  background: var(--store-logo-background);
+}
+
+.stage[data-showcase="simple"][data-mobile="false"] .lineup-title {
+  top: calc(var(--frame-y) + 758 * var(--u));
+  z-index: 3;
+  max-inline-size: calc(900 * var(--u));
+  font-size: clamp(26px, 88 * var(--u), 94px);
+}
+
+.stage[data-showcase="simple"] .lineup-controls {
+  top: auto;
+  bottom: calc(var(--frame-y) + 102 * var(--u));
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  column-gap: calc(16 * var(--u));
+  row-gap: max(10px, calc(17 * var(--u)));
+}
+
+.stage[data-showcase="simple"] .lineup-details {
+  display: inline-flex;
+  grid-column: 1 / -1;
+  justify-self: end;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 44px;
+  padding: 0.55em 1em;
+  border: 1px solid var(--plus);
+  border-radius: 999px;
+  background: var(--plus);
+  color: #fff;
+  font-size: max(14px, calc(15 * var(--u)));
+  font-weight: 650;
+  transition:
+    background-color var(--theme-time),
+    border-color var(--theme-time),
+    box-shadow 0.2s ease;
+}
+
+.stage[data-showcase="simple"] .lineup-details:hover {
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--plus) 30%, transparent);
+}
+
+.stage[data-showcase="simple"][data-mobile="true"] .lineup-title {
+  top: calc(525 * var(--u));
+  max-inline-size: calc(346 * var(--u));
+  font-size: calc(35 * var(--u));
+}
+
+.stage[data-showcase="simple"][data-mobile="true"] .lineup-controls {
+  top: auto;
+  bottom: max(82px, calc(62 * var(--u)));
+  grid-template-columns: 1fr auto;
+}
+
+.stage[data-showcase="simple"][data-mobile="true"] .lineup-details {
+  justify-self: start;
+}
+
+.loja[data-showcase="simple"] .store-footer {
+  border-top: 1px solid var(--store-bar-border);
+}
+
+.loja[data-showcase="simple"] .store-footer a:hover {
+  color: var(--store-link-hover);
+}
+
+.loja[data-showcase="simple"]
+  a.store-whatsapp-float:hover
+  :is(.store-whatsapp-icon, .store-whatsapp-label) {
+  background: var(--store-float-hover);
+}
+
+.loja[data-showcase="simple"] .store-whatsapp-float:focus-visible {
+  outline-color: var(--store-focus);
+}

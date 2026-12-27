@@ -2,7 +2,7 @@
  * Geometria do palco. Tudo é desenhado num "quadro" de 1440×956 (desktop)
  * ou 390×844 (celular) e escalado pela unidade `unit`, como um pôster.
  */
-export interface StageLayout {
+interface StageLayout {
   vw: number;
   vh: number;
   mobile: boolean;

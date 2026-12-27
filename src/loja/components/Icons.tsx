@@ -29,12 +29,9 @@ export const IconChevron = ({ direction }: { direction: "left" | "right" }) => (
   </Icon>
 );
 
-export const IconDelivery = () => (
+export const IconOpen = () => (
   <Icon>
-    <path d="M3 5h12v12H6m9-9h4l3 4v5h-2m-5 0h-4" />
-    <circle cx="8.5" cy="17.5" r="2.5" />
-    <circle cx="17.5" cy="17.5" r="2.5" />
-    <path d="M3 9h5m-7 4h7" />
+    <path d="M6.5 17.5 17.5 6.5M8.5 6.5h9v9" />
   </Icon>
 );
 
@@ -85,9 +82,7 @@ export const IconInstagram = () => (
   <img className="icon" src={instagram} alt="" aria-hidden="true" />
 );
 
-export const IconWhatsApp = () => (
-  <img className="icon" src={whatsapp} alt="" aria-hidden="true" />
-);
+export const IconWhatsApp = () => <img className="icon" src={whatsapp} alt="" aria-hidden="true" />;
 
 const partIcons: Record<PartIcon, ReactNode> = {
   wheels: (

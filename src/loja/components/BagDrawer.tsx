@@ -94,7 +94,12 @@ export function BagDrawer({ config, items, money, reduced, onRemove, onClose }: 
           <strong>{money.format(total)}</strong>
         </div>
         {checkoutUrl && lines.length > 0 && (
-          <a className="drawer-checkout" href={checkoutUrl} target="_blank" rel="noopener noreferrer">
+          <a
+            className="drawer-checkout"
+            href={checkoutUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             <IconWhatsApp />
             {copy.checkout}
           </a>

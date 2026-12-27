@@ -1,0 +1,9 @@
+/* Kinhobike: cores da logo. */
+.loja[data-store="kinhobike"] {
+  --store-bar: #111112;
+  --store-bar-ink: #f4f2f2;
+  --brand: #cf241f;
+  --brand-bright: #ff4a42;
+  --logo-size: clamp(56px, 5.4vw, 72px);
+  --title-style: normal;
+}

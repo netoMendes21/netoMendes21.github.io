@@ -1,0 +1,10 @@
+/* Bike Aventura: cores da logo. */
+.loja[data-store="bikeaventura"] {
+  --store-bar: #ffffff;
+  --store-bar-ink: #1b1718;
+  --brand: #b8141b;
+  --footer-bar: #1b1718;
+  --footer-ink: #f5f1f1;
+  --footer-link: #ff6a70;
+  --title-style: normal;
+}

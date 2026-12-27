@@ -1,0 +1,14 @@
+/* Katraka Bike: cores da logo. */
+.loja[data-store="katrakabike"] {
+  --store-bar: #e0a01e;
+  --store-bar-ink: #1c1912;
+  --brand: #e9a51d;
+  --brand-ink: #17150c;
+  --brand-text: #17150c;
+  --brand-mark: #e9a51d;
+  --brand-bright: #1c1912;
+  --footer-bar: #1c1912;
+  --footer-ink: #f7f0df;
+  --footer-link: #f3b63a;
+  --title-style: normal;
+}

@@ -9,18 +9,15 @@ export function Hero() {
 
   return (
     <section id="inicio" className="hero" aria-labelledby="hero-title">
-      <div
-        ref={content.ref}
-        className={cx("hero-content", content.revealClassName)}
-      >
+      <div ref={content.ref} className={cx("hero-content", content.revealClassName)}>
         <p className="eyebrow">Olá, eu sou</p>
         <h1 id="hero-title">
           Neto <span>Mendes</span>
         </h1>
         <p className="hero-role">Desenvolvedor Web Full Stack</p>
         <p className="hero-intro">
-          Transformo curiosidade e aprendizado em experiências digitais úteis,
-          acessíveis e bem construídas.
+          Transformo curiosidade e aprendizado em experiências digitais úteis, acessíveis e bem
+          construídas.
         </p>
         <div className="hero-actions">
           <a className="button button-primary" href="#projetos">
@@ -31,10 +28,7 @@ export function Hero() {
           </a>
         </div>
       </div>
-      <div
-        ref={portrait.ref}
-        className={cx("hero-portrait-wrap", portrait.revealClassName)}
-      >
+      <div ref={portrait.ref} className={cx("hero-portrait-wrap", portrait.revealClassName)}>
         <div className="portrait-glow" aria-hidden="true" />
         <img src={neto} alt="José Luiz Neto" className="foto-perfil" />
         <span className="foto-perfil foto-perfil-anime" aria-hidden="true">

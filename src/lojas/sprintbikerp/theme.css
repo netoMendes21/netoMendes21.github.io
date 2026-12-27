@@ -1,0 +1,10 @@
+/* Sprint Bike: cores da logo. */
+.loja[data-store="sprintbikerp"] {
+  --store-bar: #ffffff;
+  --store-bar-ink: #1c1b1d;
+  --brand: #d81e20;
+  --footer-bar: #1c1b1d;
+  --footer-ink: #f5f2f2;
+  --footer-link: #ff6a68;
+  --logo-size: clamp(56px, 5.4vw, 72px);
+}

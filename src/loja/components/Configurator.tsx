@@ -1,34 +1,11 @@
-import { motion, type Variants } from "motion/react";
+import { motion } from "motion/react";
 import type { CSSProperties, KeyboardEvent, Ref } from "react";
-import type { StoreConfig } from "../types.ts";
+import type { ConfigurableStore } from "../types.ts";
+import { openItemVariants } from "../engine/motion.ts";
 import { IconCheck, IconLeft, PartIconSvg } from "./Icons.tsx";
 
-export const ITEM_DELAY = 0.38;
-export const ITEM_STAGGER = 0.055;
-
-/** Entrada escalonada dos itens do painel aberto (mesma cadência do original). */
-export function openItemVariants(axis: "x" | "y", distance: number, index: number, reduced: boolean): Variants {
-  const out3 = [0.22, 0.61, 0.36, 1] as const;
-  const shift = (value: number) => (axis === "x" ? { x: value } : { y: value });
-  return {
-    hidden: { opacity: 0, ...shift(distance) },
-    shown: {
-      opacity: 1,
-      ...shift(0),
-      transition: reduced
-        ? { duration: 0 }
-        : { duration: 0.6, ease: out3, delay: ITEM_DELAY + index * ITEM_STAGGER },
-    },
-    leaving: {
-      opacity: 0,
-      ...shift(distance),
-      transition: { duration: reduced ? 0 : 0.25, ease: "linear" },
-    },
-  };
-}
-
 interface ConfiguratorProps {
-  config: StoreConfig;
+  config: ConfigurableStore;
   unit: number;
   reduced: boolean;
   activePart: number;
@@ -57,7 +34,8 @@ export function Configurator({
 }: ConfiguratorProps) {
   const { parts, copy } = config;
   const part = parts[activePart];
-  const variants = (offset: number) => openItemVariants("x", 40 * unit, firstIndex + offset, reduced);
+  const variants = (offset: number) =>
+    openItemVariants("x", 40 * unit, firstIndex + offset, reduced);
 
   function handleTabsKey(event: KeyboardEvent<HTMLDivElement>) {
     const next: Record<string, number> = {
@@ -75,7 +53,13 @@ export function Configurator({
 
   return (
     <section id="configuration" aria-labelledby="configure-title" inert={inert}>
-      <motion.button ref={backRef} className="back" type="button" onClick={onBack} variants={variants(0)}>
+      <motion.button
+        ref={backRef}
+        className="back"
+        type="button"
+        onClick={onBack}
+        variants={variants(0)}
+      >
         <IconLeft />
         {copy.back}
       </motion.button>
@@ -84,7 +68,13 @@ export function Configurator({
         {copy.configureTitle} <em>{copy.configureTitleEm}</em>
       </motion.h2>
 
-      <motion.div className="tabs" role="tablist" aria-label="Peças da bike" onKeyDown={handleTabsKey} variants={variants(4)}>
+      <motion.div
+        className="tabs"
+        role="tablist"
+        aria-label="Peças da bike"
+        onKeyDown={handleTabsKey}
+        variants={variants(4)}
+      >
         {parts.map((item, index) => {
           const selected = index === activePart;
           return (
@@ -104,7 +94,9 @@ export function Configurator({
                 <motion.span
                   className="tab-indicator"
                   layoutId="tab-indicator"
-                  transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }}
+                  transition={
+                    reduced ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }
+                  }
                 />
               )}
               <PartIconSvg icon={item.icon} />

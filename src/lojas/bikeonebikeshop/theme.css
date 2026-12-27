@@ -1,0 +1,8 @@
+/* Bike One: cores da logo. */
+.loja[data-store="bikeonebikeshop"] {
+  --store-bar: #0a0a0b;
+  --store-bar-ink: #eeecea;
+  --brand: #a95310;
+  --brand-bright: #e58431;
+  --logo-size: clamp(56px, 5.4vw, 72px);
+}

@@ -25,10 +25,7 @@ function letterFavicon(letter: string, background: string, color: string) {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
-/**
- * Dá à loja a identidade própria dela: título, descrição, cor do navegador,
- * favicon e fontes. Retorna uma Promise que resolve quando as fontes carregam.
- */
+/** Carrega as fontes da loja. `ready` resolve quando elas podem ser usadas; `cleanup` as remove. */
 export function loadStoreFonts(config: StoreConfig) {
   const { sans, serif, display } = config.fonts;
   const unifiedFamily = sans === serif && sans === display;
@@ -50,13 +47,16 @@ export function loadStoreFonts(config: StoreConfig) {
     Promise.allSettled([
       document.fonts.load(`700 64px "${config.fonts.sans}"`),
       document.fonts.load(`italic 400 64px "${config.fonts.serif}"`),
-      ...(config.fonts.display ? [document.fonts.load(`italic 800 64px "${config.fonts.display}"`)] : []),
+      ...(config.fonts.display
+        ? [document.fonts.load(`italic 800 64px "${config.fonts.display}"`)]
+        : []),
     ]),
   );
 
   return { ready, cleanup: () => links.forEach((link) => link.remove()) };
 }
 
+/** Dá à página a identidade da loja: título, descrição, idioma, cor do navegador e favicon. */
 export function useStoreHead(config: StoreConfig, background: string) {
   useLayoutEffect(() => {
     setMeta("theme-color", background);

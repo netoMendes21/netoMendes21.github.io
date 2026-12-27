@@ -1,0 +1,9 @@
+/* Imports Bike Shop: cores da logo. */
+.loja[data-store="importsbikeshop"] {
+  --store-bar: #0a0a0b;
+  --store-bar-ink: #f5f5f5;
+  --brand: #17181a;
+  --brand-bright: #ffffff;
+  --store-cta-hover: #3b3d42;
+  --title-style: normal;
+}

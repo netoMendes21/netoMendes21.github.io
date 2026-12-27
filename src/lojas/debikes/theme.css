@@ -1,0 +1,11 @@
+/* Dé Bikes: cores da logo. */
+.loja[data-store="debikes"] {
+  --store-bar: #000000;
+  --store-bar-ink: #f8f6e6;
+  --brand: #ffe600;
+  --brand-ink: #17150c;
+  --brand-text: #17150c;
+  --brand-mark: #ffe600;
+  --brand-bright: #ffe600;
+  --logo-size: clamp(38px, 3.4vw, 46px);
+}

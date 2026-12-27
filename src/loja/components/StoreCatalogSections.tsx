@@ -2,6 +2,7 @@ import type { CatalogContact, CatalogSections } from "../types.ts";
 import { whatsappMessage } from "../engine/whatsapp.ts";
 import { Drivetrain } from "./Drivetrain.tsx";
 import { IconRight, IconWhatsApp } from "./Icons.tsx";
+import { PartnerCatalog } from "./PartnerCatalog.tsx";
 import "./store-catalog-sections.css";
 
 interface StoreCatalogSectionsProps {
@@ -87,6 +88,10 @@ export function StoreCatalogSections({
             </li>
           ))}
         </ul>
+
+        {sections.partner && (
+          <PartnerCatalog partner={sections.partner} contact={contact} reduced={reduced} />
+        )}
       </section>
 
       <section

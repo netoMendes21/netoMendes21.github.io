@@ -2,10 +2,11 @@
 
 Cada loja é **uma pasta** dentro de `src/lojas/`. O nome da pasta vira a rota do site:
 
-| Pasta                     | Endereço                                   |
-| ------------------------- | ------------------------------------------ |
-| `src/lojas/zebike/`        | `https://netomendes21.github.io/zebike/`   |
-| `src/lojas/lmbike/`        | `https://netomendes21.github.io/lmbike/`   |
+| Pasta                   | Endereço                                                |
+| ----------------------- | ------------------------------------------------------- |
+| `src/lojas/zebike/`     | `https://portifolio-neto-mendes.vercel.app/zebike/`     |
+| `src/lojas/lmbike/`     | `https://portifolio-neto-mendes.vercel.app/lmbike/`     |
+| `src/lojas/eletrobike/` | `https://portifolio-neto-mendes.vercel.app/eletrobike/` |
 
 - A rota aceita maiúsculas e minúsculas (`/ZeBike` também abre a Zé Bike).
 - Use nomes **sem espaço e sem acento** na pasta (ex.: `BikeCenterNiteroi`).
@@ -35,6 +36,35 @@ O motor (carrossel, cápsula, configurador, sacola, animações) fica em
 `src/loja/` e é o mesmo para todas as lojas. Os campos do `config.ts` estão
 documentados em `src/loja/types.ts`.
 
+## Loja em catálogo (Zé Bike, EletroBike, LM Bike…)
+
+A `_Pliko` tem configurador e sacola. As lojas reais são **catálogos**: têm
+`catalog` no `config.ts`, ficha técnica e contato pelo WhatsApp. Para criar uma,
+copie a pasta mais parecida:
+
+| `showcase`          | Como é                                                   | Copie de     |
+| ------------------- | -------------------------------------------------------- | ------------ |
+| `"simple"` (padrão) | carrossel parado com botão de ficha técnica              | nenhuma hoje |
+| `"gallery"`         | carrossel com setas nas laterais e galeria abaixo        | `lmbike`     |
+| `"rolling"`         | bikes que chegam rodando, menu fixo por seções e galeria | `eletrobike` |
+
+- **`config.ts`**: use as funções de `src/loja/catalogConfig.ts` para o que é
+  igual em toda loja: `storeAddress` (endereço e mapa), `storeWhatsapp`,
+  `catalogCopy` (rótulos e "Sobre") e `colorOptions` (cores de um modelo).
+- **`theme.css`**: só as cores e o que for exclusivo da loja. O layout comum está
+  em `src/loja/styles/` (`catalog.css` lista as variáveis que o tema define).
+- **Visual `"sport"`** (`look: "sport"` com `showcase: "rolling"`): é o molde da
+  EletroBike e das lojas de prospecção. O `theme.css` dessas lojas só define cores e
+  o tamanho da logo; a lista de variáveis está em `src/loja/styles/look-sport.css`.
+- **Acervo de bikes** (`src/lojas/_acervo/bikes.ts`): fotos, fichas e rodas já
+  medidas. A loja escolhe pelo nome: `models: stockBikes(["gti-preta", "oggi-oliva"])`.
+  Para trocar uma bike, troque o nome na lista; para criar uma, acrescente ao acervo.
+  A ficha avisa que a montagem é ilustrativa; com `{ confirmed: true }` o aviso some
+  (use quando a foto for da própria loja).
+- **Modo escuro**: aparece quando o `config.ts` tem `darkStage`.
+- Nome e cores da tela de carregamento saem do `config.ts` sozinhos; não é
+  preciso mexer no `index.html`.
+
 ## Trocando as bikes por imagens reais
 
 **Caminho:** `src/lojas/<NomeDaLoja>/bikes/<modelo>.webp`
@@ -58,14 +88,22 @@ Para usar PNG, troque a extensão no `import` correspondente do `config.ts`.
 Rodas do configurador (`rodas/`): imagem **quadrada** (512 × 512 px), fundo
 transparente, roda de frente, centralizada.
 
-### Rodas que giram (Zé Bike)
+### Rodas que giram (Zé Bike e EletroBike)
 
-Na Zé Bike as bikes andam e as rodas giram, usando a mesma foto. Para isso cada
-cor em `src/lojas/zebike/bike-colors.ts` tem `photoFrame.wheels`, com a roda
+Com `showcase: "rolling"` no `config.ts`, as bikes andam e as rodas giram, usando a mesma foto. Para isso cada
+cor do modelo (na Zé Bike, em `src/lojas/zebike/bike-colors.ts`) tem `photoFrame.wheels`, com a roda
 traseira e a dianteira no formato `[centroX, centroY, raioX, raioY]`, em
 frações da largura (X) e da altura (Y) da foto. Ao cadastrar uma cor nova, meça
 esses valores em um editor de imagem. Sem `wheels` a foto funciona igual, só
-não gira as rodas. As animações da loja ficam em `src/lojas/zebike/motion.css`.
+não gira as rodas. Se houver bagageiro na frente do
+pneu traseiro, informe o trecho em `photoFrame.rearRack` (exemplo: GTI da EletroBike);
+se o garfo dianteiro for mais em pé que o comum, use `photoFrame.fork` (exemplo: South Hunter do acervo). As animações da loja ficam em `src/lojas/zebike/motion.css`.
+
+### Produtos da distribuidora (Zé Bike)
+
+Os produtos da ISAPA ficam em `src/lojas/zebike/isapa.ts`, separados por categoria, e
+as fotos em `src/lojas/zebike/isapa/<código>.webp`. O código é o do catálogo da ISAPA e vai
+junto na mensagem do WhatsApp. Para trocar um produto, troque a linha e a foto.
 
 ### Prompt para o gerador de imagem
 
@@ -126,14 +164,14 @@ Regras:
 
 A partir da **cor principal** do modelo:
 
-| Campo        | Para que serve                         | Como gerar                                         |
-| ------------ | -------------------------------------- | -------------------------------------------------- |
-| `surface`    | cápsula/painel atrás da bike           | a própria cor principal                            |
-| `surfaceHi`  | letra-marca d'água na cápsula          | principal ~8% mais clara (ou mais escura se clara) |
-| `button`     | botão "+"                              | principal ~25% mais clara (ou bem escura se clara) |
-| `tint`       | opção selecionada e brilho do fundo    | principal misturada ~85% com branco                |
-| `onSurface`  | texto sobre a cápsula                  | quase branco se `surface` for escura; quase preto se for clara (contraste ≥ 4,5:1) |
-| `accent`     | botão "Voltar" e aba ativa             | principal escurecida ~10% (precisa contrastar com o fundo do cenário) |
+| Campo       | Para que serve                      | Como gerar                                                                         |
+| ----------- | ----------------------------------- | ---------------------------------------------------------------------------------- |
+| `surface`   | cápsula/painel atrás da bike        | a própria cor principal                                                            |
+| `surfaceHi` | letra-marca d'água na cápsula       | principal ~8% mais clara (ou mais escura se clara)                                 |
+| `button`    | botão "+"                           | principal ~25% mais clara (ou bem escura se clara)                                 |
+| `tint`      | opção selecionada e brilho do fundo | principal misturada ~85% com branco                                                |
+| `onSurface` | texto sobre a cápsula               | quase branco se `surface` for escura; quase preto se for clara (contraste ≥ 4,5:1) |
+| `accent`    | botão "Voltar" e aba ativa          | principal escurecida ~10% (precisa contrastar com o fundo do cenário)              |
 
 ## Rodando e publicando
 
@@ -144,9 +182,8 @@ npm run dev
 
 Abra `http://localhost:5173/` (portfólio) ou `http://localhost:5173/NomeDaLoja`.
 
-Para publicar, o GitHub Actions (`.github/workflows/deploy.yml`) faz o build a
-cada push na `main`. No GitHub, em **Settings → Pages → Build and deployment →
-Source**, escolha **GitHub Actions** (uma vez só).
+A Vercel publica sozinha a cada push na `main`. Antes do push, rode `npm run build`
+para conferir se está tudo certo.
 
 O build gera `dist/<NomeDaLoja>/index.html` para cada loja, já com o título e
 a descrição da loja (a prévia do link no WhatsApp mostra o nome certo), e um

@@ -1,11 +1,11 @@
 import { motion, type Variants } from "motion/react";
 import type { ReactNode, Ref } from "react";
 import type { CatalogBike, CatalogContact } from "../types.ts";
-import { openItemVariants } from "./Configurator.tsx";
 import { modelAccentStyle } from "../engine/model.ts";
+import { openItemVariants } from "../engine/motion.ts";
 import { whatsappPriceLink } from "../engine/whatsapp.ts";
 import { IconLeft, IconRight, IconWhatsApp } from "./Icons.tsx";
-import "./catalog.css";
+import "./catalog-details.css";
 
 interface CatalogModelProps {
   model: CatalogBike;

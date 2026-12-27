@@ -1,0 +1,9 @@
+/* Cycle Bike: cores da logo. */
+.loja[data-store="cyclebikemuriae"] {
+  --store-bar: #2e2f33;
+  --store-bar-ink: #f2f2f3;
+  --brand: #c4420f;
+  --brand-bright: #ff7a45;
+  --logo-size: clamp(56px, 5.4vw, 72px);
+  --title-style: normal;
+}

@@ -1,0 +1,10 @@
+/* EletroBike: preto, vermelho e cinza da logo. */
+.loja[data-store="eletrobike"] {
+  --store-bar: #0b0c0e;
+  --store-bar-ink: #f1f2f4;
+  --brand: #d00a1c;
+  --brand-bright: #ff4152;
+  --contact-hover: #fbe9eb;
+  --store-cta-hover: #a90817;
+  --footer-columns: repeat(2, minmax(0, 1fr));
+}

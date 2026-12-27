@@ -13,6 +13,8 @@ interface RollingBikeProps {
   ref?: Ref<RollingBikeHandle>;
   image: string;
   wheels?: BikeWheels;
+  rearRack?: readonly [from: number, to: number];
+  fork?: readonly [from: number, to: number];
   alt: string;
   lazy?: boolean;
   fetchPriority?: "high" | "low";
@@ -24,6 +26,8 @@ export function RollingBike({
   ref,
   image,
   wheels,
+  rearRack,
+  fork,
   alt,
   lazy,
   fetchPriority,
@@ -49,7 +53,7 @@ export function RollingBike({
       const holder = rootRef.current?.querySelector(".rolling-bike-layers");
       if (spinning.current || !wheels || !holder || !photo?.complete || !photo.naturalWidth)
         return spinning.current;
-      const layers = splitWheels(photo, wheels);
+      const layers = splitWheels(photo, wheels, rearRack, fork);
       if (!layers) return null;
 
       const aspect = photo.naturalHeight / photo.naturalWidth;
@@ -82,7 +86,7 @@ export function RollingBike({
         });
       },
     };
-  }, [wheels]);
+  }, [fork, rearRack, wheels]);
 
   return (
     <span className="rolling-bike" ref={rootRef}>

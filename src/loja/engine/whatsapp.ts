@@ -1,5 +1,8 @@
 import type { CatalogBike } from "../types.ts";
 
+/** Link do WhatsApp a partir do número com DDD, no formato em que a loja o divulga. */
+export const whatsappUrl = (number: string) => `https://wa.me/55${number.replace(/\D/g, "")}`;
+
 export function whatsappMessage(url: string, message: string): string {
   const link = new URL(url);
   link.searchParams.set("text", message);

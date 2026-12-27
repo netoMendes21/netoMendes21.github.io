@@ -11,9 +11,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <style>
-      .store-loading { display: none; }
-      html[data-store] { background: var(--store-bg, #f7f4ef); }
-      html[data-store] body { margin: 0; }
+      .store-loading {
+        display: none;
+      }
+      html[data-store] {
+        background: var(--store-bg, #f7f4ef);
+      }
+      html[data-store] body {
+        margin: 0;
+      }
       html[data-store] #root:empty + .store-loading,
       .store-load-error {
         display: grid;
@@ -25,43 +31,42 @@
         padding: 24px;
         background: var(--store-bg, #f7f4ef);
         color: var(--store-ink, #242022);
-        font: 1rem system-ui, sans-serif;
+        font:
+          1rem system-ui,
+          sans-serif;
         text-align: center;
       }
-      .store-loading strong { font-size: clamp(1.3rem, 5vw, 1.75rem); }
-      .store-loading p, .store-load-error p { margin: 0; }
+      .store-loading strong {
+        font-size: clamp(1.3rem, 5vw, 1.75rem);
+      }
+      .store-loading p,
+      .store-load-error p {
+        margin: 0;
+      }
     </style>
     <script>
       // Portfólio: aplica o tema salvo antes da primeira pintura (evita "flash").
       // As lojas (/NomeDaLoja) têm identidade própria e ignoram este tema.
       try {
-        // Catálogos de lojas: nome e fundo da tela de carregamento (mesmo fundo do config.ts).
-        var catalogs = {
-          lmbike: ["LM Bike", "#f7f4ef"],
-          maniadebike: ["Mania de Bike", "#f8f4ef"],
-          totalbike: ["Total Bike", "#f7f3f1"],
-          ciclovila: ["Ciclovila", "#f2f5f8"],
-          casadociclista: ["Casa do Ciclista", "#f6f4f3"],
-          zebike: ["Zé Bike", "#f3f5f9"],
-        };
+        // Nome e cores da tela de carregamento de cada loja. A lista vem dos config.ts (ver vite.config.ts).
+        var stores = __STORES__;
         var storeMatch = location.pathname.match(/^\/([^/]+?)(?:\/(?:index\.html)?)?$/);
         var storeSlug = storeMatch && storeMatch[1].toLowerCase();
-        if (storeSlug && catalogs.hasOwnProperty(storeSlug)) {
-          document.documentElement.dataset.store = storeSlug;
-          document.documentElement.style.setProperty("--store-bg", catalogs[storeSlug][1]);
-          window.storeLoadingName = catalogs[storeSlug][0];
-          if (storeSlug === "lmbike" && localStorage.getItem("lmbike-theme") === "dark") {
-            document.documentElement.style.setProperty("--store-bg", "#18171b");
-            document.documentElement.style.setProperty("--store-ink", "#f7f2ea");
-            document.querySelector('meta[name="theme-color"]').setAttribute("content", "#18171b");
-          }
+        if (storeSlug && stores.hasOwnProperty(storeSlug)) {
+          var store = stores[storeSlug];
+          var dark = store.dark && localStorage.getItem(storeSlug + "-theme") === "dark";
+          var colors = dark ? store.dark : store.light;
+          var root = document.documentElement;
+          root.dataset.store = storeSlug;
+          root.style.setProperty("--store-bg", colors[0]);
+          root.style.setProperty("--store-ink", colors[1]);
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", colors[0]);
+          window.storeLoadingName = store.name;
         }
         var isPortfolio = /^\/(index\.html)?$/.test(location.pathname);
         if (isPortfolio && localStorage.getItem("portfolio-theme") === "light") {
           document.documentElement.dataset.theme = "light";
-          document
-            .querySelector('meta[name="theme-color"]')
-            .setAttribute("content", "#e5e6ee");
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", "#e5e6ee");
         }
       } catch {}
     </script>

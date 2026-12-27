@@ -1,0 +1,8 @@
+/* Mult Bike Campos: cores da logo. */
+.loja[data-store="multbike"] {
+  --store-bar: #0a0c08;
+  --store-bar-ink: #f2f6ec;
+  --brand: #35781b;
+  --brand-bright: #9bd62f;
+  --logo-size: clamp(56px, 5.4vw, 72px);
+}

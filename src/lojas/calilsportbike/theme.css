@@ -1,0 +1,8 @@
+/* Calil Sport Bike: cores da logo. */
+.loja[data-store="calilsportbike"] {
+  --store-bar: #045c23;
+  --store-bar-ink: #f1faf3;
+  --brand: #0b6fb8;
+  --brand-bright: #ffdf1c;
+  --title-style: normal;
+}

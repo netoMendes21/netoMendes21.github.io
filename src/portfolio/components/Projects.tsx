@@ -30,17 +30,8 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
   const style = { "--reveal-delay": `${index * CARD_DELAY_MS}ms` } as CSSProperties;
 
   return (
-    <article
-      ref={ref}
-      className={cx("projetos-card", revealClassName)}
-      style={style}
-    >
-      <img
-        src={project.image}
-        alt={project.imageAlt}
-        className="projetos-imagem"
-        loading="lazy"
-      />
+    <article ref={ref} className={cx("projetos-card", revealClassName)} style={style}>
+      <img src={project.image} alt={project.imageAlt} className="projetos-imagem" loading="lazy" />
       <div className="caixa-textos-projetos">
         <span className="project-index">{project.category}</span>
         <h3 className="title-project">{project.title}</h3>
@@ -66,10 +57,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             rel="noopener noreferrer"
           >
             Repositório
-            <span
-              className="project-link-icon project-link-icon-github"
-              aria-hidden="true"
-            />
+            <span className="project-link-icon project-link-icon-github" aria-hidden="true" />
           </a>
         </div>
       </div>
@@ -79,11 +67,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
 
 export function Projects() {
   return (
-    <section
-      id="projetos"
-      className="section projetos"
-      aria-labelledby="projetos-title"
-    >
+    <section id="projetos" className="section projetos" aria-labelledby="projetos-title">
       <SectionHeading
         id="projetos-title"
         eyebrow="Aprendizado colocado em prática"

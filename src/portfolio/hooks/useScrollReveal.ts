@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 const REVEAL_THRESHOLD = 0.12;
 
-const supportsObserver =
-  typeof window !== "undefined" && "IntersectionObserver" in window;
+const supportsObserver = typeof window !== "undefined" && "IntersectionObserver" in window;
 
 /**
  * Revela o elemento ao entrar na tela e o esconde de novo ao sair,

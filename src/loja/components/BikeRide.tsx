@@ -131,6 +131,8 @@ function RidingBike({
           ref={bikeRef}
           image={color.image}
           wheels={frame?.wheels}
+          rearRack={frame?.rearRack}
+          fork={frame?.fork}
           alt={alt}
           lazy={lazy}
         />

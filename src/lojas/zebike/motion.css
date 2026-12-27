@@ -6,26 +6,9 @@
  * movimento no sistema.
  */
 
-.loja[data-store="zebike"] {
-  --brake: cubic-bezier(0.16, 0.84, 0.3, 1);
-}
-
 /* ------------------------------------------------------------- vitrine */
 
 /* As bikes ficam no chão: quem dá vida à cena são as rodas. */
-.stage[data-store="zebike"] .bike .bike-float,
-.stage[data-store="zebike"] .bike.is-active::after {
-  animation: none;
-}
-
-.stage[data-store="zebike"] .bike-float {
-  display: grid;
-  align-items: end;
-}
-
-.stage[data-store="zebike"] .bike::after {
-  bottom: -2.5%;
-}
 
 /* Faixa da pista: anda junto com a bike central. */
 .stage-road {
@@ -47,22 +30,11 @@
   opacity: 0;
 }
 
-.loja[data-store="zebike"] .store-whatsapp-float {
-  transition:
-    opacity 220ms ease,
-    visibility 220ms;
-}
-
-.loja[data-store="zebike"][data-stage-in-view="true"][data-sheet-open] .store-whatsapp-float {
-  visibility: hidden;
-  opacity: 0;
-}
-
 /* Preço em destaque, na mesma linha do nome do modelo. */
 .hero-offer {
   position: absolute;
   z-index: 3;
-  top: var(--zebike-title-top);
+  top: var(--title-top);
   right: calc(var(--frame-x) + 71 * var(--u));
   display: grid;
   justify-items: end;
@@ -79,7 +51,7 @@
 }
 
 .hero-offer strong {
-  color: var(--zebike-sale);
+  color: var(--store-sale);
   font-size: clamp(34px, 66 * var(--u), 72px);
   font-weight: 800;
   letter-spacing: -0.035em;
@@ -88,7 +60,7 @@
 .hero-offer-old,
 .loja[data-store="zebike"] .catalog-offer-price s {
   position: relative;
-  color: var(--zebike-muted);
+  color: var(--store-muted);
   text-decoration: none;
 }
 
@@ -109,7 +81,7 @@
   position: absolute;
   inset: 52% -0.15em auto;
   height: max(1.5px, 0.085em);
-  background: var(--zebike-sale);
+  background: var(--store-sale);
   rotate: -5deg;
   transform-origin: left;
 }
@@ -154,13 +126,6 @@
 }
 
 /* ------------------------------------------------------------- galeria */
-.bike-ride {
-  will-change: transform;
-}
-
-.bike-ride[data-waiting] {
-  visibility: hidden;
-}
 
 /* A mistura com o fundo fica no quadro que se move, senão o branco da foto aparece. */
 .loja[data-store="zebike"]
@@ -168,12 +133,6 @@
   .bike-ride {
   grid-area: 1 / 1;
   mix-blend-mode: multiply;
-}
-
-.loja[data-store="zebike"] .bike-ride .rolling-bike > img {
-  height: auto;
-  transform: none;
-  transition: none;
 }
 
 .loja[data-store="zebike"] .bike-gallery-preview-photo {
@@ -194,7 +153,7 @@
   .bike-gallery-card:is(:hover, :focus-visible)
   .bike-gallery-offer-action
   .icon {
-  translate: 4px 0;
+  translate: 2px -2px;
 }
 
 /* Fora da vitrine o rótulo do WhatsApp recolhe para não cobrir os cartões. */
@@ -470,25 +429,10 @@
 }
 
 /* No "Voltar" o cartão some na hora; a bike termina o caminho sozinha. */
-.stage[data-store="zebike"] .open-layer {
-  transition:
-    opacity 130ms ease-out,
-    visibility 130ms;
-}
-
-.loja[data-store="zebike"]:not([data-sheet-open]) .open-layer {
-  visibility: hidden;
-  opacity: 0;
-  pointer-events: none;
-}
 
 /* Contorno claro para o mascote não se perder no fundo escuro. */
 .loja[data-store="zebike"][data-theme="dark"] .bike-gallery-mascot {
   filter: drop-shadow(0 0 1px #dbe6f5) drop-shadow(0 0 1px #dbe6f5);
-}
-
-.loja[data-store="zebike"] .catalog-cta:not(.catalog-cta-secondary) .icon {
-  filter: brightness(0) invert(1);
 }
 
 @media (max-width: 340px) {

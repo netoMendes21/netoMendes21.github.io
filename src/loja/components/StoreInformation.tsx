@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { CatalogBike, StoreInformation } from "../types.ts";
 import { whatsappPriceLink } from "../engine/whatsapp.ts";
-import { IconWhatsApp } from "./Icons.tsx";
+import { IconInstagram, IconWhatsApp } from "./Icons.tsx";
 
 const GREETING_CONTROLS = [
   ".site-nav :is(a, button)",
@@ -131,6 +131,7 @@ export function StoreFooter({
     mapsUrl,
     openingHours,
     email,
+    instagram,
     phone,
     whatsappNumber,
     whatsappUrl,
@@ -153,12 +154,8 @@ export function StoreFooter({
   const address = (
     <>
       {street}
-      {locality && (
-        <>
-          <br />
-          {locality}
-        </>
-      )}
+      {street && locality && <br />}
+      {locality}
     </>
   );
   const whatsappContent = (
@@ -177,10 +174,10 @@ export function StoreFooter({
 
   return (
     <>
-      <footer className="store-footer">
-        <div>
-          <h2>Endereço</h2>
-          {street ? (
+      <footer className="store-footer" id="contato">
+        {(street || city) && (
+          <div>
+            <h2>{street ? "Endereço" : "Onde estamos"}</h2>
             <address>
               {mapsUrl ? (
                 <a href={mapsUrl} target="_blank" rel="noopener noreferrer">
@@ -190,17 +187,15 @@ export function StoreFooter({
                 address
               )}
             </address>
-          ) : (
-            <p>A confirmar</p>
-          )}
-        </div>
+          </div>
+        )}
         {(!hideUnconfirmedHours || hasConfirmedHours) && (
           <div>
             <h2>Horários de atendimento</h2>
             <p className="store-opening-hours">{hours || "A confirmar"}</p>
           </div>
         )}
-        {(whatsappUrl || email || phone) && (
+        {(whatsappUrl || email || phone || instagram) && (
           <div className="store-footer-contact">
             <h2>Contato</h2>
             {whatsappUrl && (
@@ -227,6 +222,13 @@ export function StoreFooter({
                 <a href={`mailto:${email}`}>{email}</a>
               </p>
             )}
+            {instagram && (
+              <p>
+                <a href={instagram.url} target="_blank" rel="noopener noreferrer">
+                  Instagram: {instagram.handle}
+                </a>
+              </p>
+            )}
           </div>
         )}
       </footer>
@@ -240,6 +242,20 @@ export function StoreFooter({
           aria-label={whatsAppLabel}
         >
           {whatsappContent}
+        </a>
+      ) : instagram ? (
+        <a
+          className="store-whatsapp-float"
+          data-channel="instagram"
+          href={instagram.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Fale com a loja no Instagram, ${instagram.handle}`}
+        >
+          <span className="store-whatsapp-label">Fale no Instagram</span>
+          <span className="store-whatsapp-icon">
+            <IconInstagram />
+          </span>
         </a>
       ) : (
         <div className="store-whatsapp-float">{whatsappContent}</div>

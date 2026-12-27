@@ -1,0 +1,9 @@
+/* Vow Bikes: cores da logo. */
+.loja[data-store="vowbikes"] {
+  --store-bar: #07130c;
+  --store-bar-ink: #eef7f1;
+  --brand: #0b7a3e;
+  --brand-bright: #4fe08d;
+  --logo-size: clamp(56px, 5.4vw, 72px);
+  --title-style: normal;
+}

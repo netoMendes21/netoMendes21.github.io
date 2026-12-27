@@ -2,7 +2,7 @@ import calculadoraImc from "../assets/images/calculadora-imc.png";
 import listaPaises from "../assets/images/lista-paises.png";
 import ecommerce from "../assets/images/ecommerce-site-cut.svg";
 
-export interface Skill {
+interface Skill {
   name: string;
   icon: string;
 }
@@ -17,9 +17,9 @@ export interface Project {
   repoUrl: string;
 }
 
-export type ContactIcon = "whatsapp" | "mail" | "linkedin" | "github";
+type ContactIcon = "whatsapp" | "mail" | "linkedin" | "github";
 
-export interface ContactLink {
+interface ContactLink {
   icon: ContactIcon;
   href: string;
   label: string;
@@ -27,8 +27,7 @@ export interface ContactLink {
   external: boolean;
 }
 
-const simpleIcon = (slug: string, color: string) =>
-  `https://cdn.simpleicons.org/${slug}/${color}`;
+const simpleIcon = (slug: string, color: string) => `https://cdn.simpleicons.org/${slug}/${color}`;
 
 export const skills: Skill[] = [
   { name: "JavaScript", icon: simpleIcon("javascript", "F7DF1E") },

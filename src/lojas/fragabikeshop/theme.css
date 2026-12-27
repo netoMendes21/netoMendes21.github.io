@@ -1,0 +1,8 @@
+/* Fraga Bike Shop: cores da logo. */
+.loja[data-store="fragabikeshop"] {
+  --store-bar: #0a0a0b;
+  --store-bar-ink: #f3f1ef;
+  --brand: #c14a06;
+  --brand-bright: #ff7d1f;
+  --logo-size: clamp(56px, 5.4vw, 72px);
+}

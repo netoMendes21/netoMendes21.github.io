@@ -118,7 +118,7 @@
 .bike-gallery-color-label {
   display: block;
   margin: 6px 4px 0;
-  color: var(--zebike-muted, var(--ink));
+  color: var(--store-muted, var(--ink));
   font-size: 0.86rem;
   font-weight: 650;
   line-height: 1.4;
@@ -238,10 +238,6 @@
   line-height: 1.4;
 }
 
-html:is([data-store="lmbike"], [data-store="zebike"]):has(.bike-gallery-dialog[open]) {
-  overflow: hidden;
-}
-
 .bike-gallery-dialog {
   --u: 0.85px;
   --accent: var(--contact-accent);
@@ -273,8 +269,8 @@ html:is([data-store="lmbike"], [data-store="zebike"]):has(.bike-gallery-dialog[o
   place-items: center;
   border: 0;
   border-radius: 50%;
-  background: var(--lmbike-bar);
-  color: var(--lmbike-bar-ink);
+  background: var(--store-bar);
+  color: var(--store-bar-ink);
 }
 
 .loja .bike-gallery-dialog .bike-gallery-close:focus-visible {

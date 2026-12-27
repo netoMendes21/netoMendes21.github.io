@@ -11,8 +11,8 @@ export function Contact() {
         <p className="eyebrow">Vamos conversar?</p>
         <h2 id="contato-title">Estou aberto a novas oportunidades.</h2>
         <p>
-          Se você quer trocar uma ideia sobre tecnologia, projetos ou uma
-          oportunidade na área, será um prazer conversar.
+          Se você quer trocar uma ideia sobre tecnologia, projetos ou uma oportunidade na área, será
+          um prazer conversar.
         </p>
         <div className="contact-links">
           {contactLinks.map(({ icon, href, label, title, external }) => (

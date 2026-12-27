@@ -3,7 +3,7 @@
  *
  * Cada loja é uma pasta em `src/lojas/<NomeDaLoja>/` com um `config.ts`
  * que exporta (default) um objeto `StoreConfig`. O nome da pasta vira a rota:
- *   src/lojas/lmbike/config.ts  →  https://netomendes21.github.io/lmbike/
+ *   src/lojas/lmbike/config.ts  →  https://portifolio-neto-mendes.vercel.app/lmbike/
  *
  * Nada aqui depende do portfólio: a loja tem fontes, cores, título e
  * favicon próprios.
@@ -59,22 +59,27 @@ export interface BikePart {
   choices: PartChoice[];
 }
 
-export interface StoreCopy {
+/** Textos usados por toda loja. */
+export interface CatalogCopy {
   /** Link do menu que volta para a vitrine. */
   navBikes: string;
-  /** Link do menu que abre o configurador. */
+  /** Link do menu que abre a ficha técnica ou o configurador. */
   navParts: string;
   /** Link do menu que abre o "Sobre". */
   navAbout: string;
-  /** Rótulo da sacola (o número é adicionado automaticamente). */
-  bag: string;
   price: string;
   back: string;
+  aboutTitle: string;
+  aboutText: string;
+}
+
+/** Textos da loja com configurador e sacola. */
+export interface StoreCopy extends CatalogCopy {
+  /** Rótulo da sacola (o número é adicionado automaticamente). */
+  bag: string;
   /** Título do configurador: "<configureTitle> <em>configureTitleEm</em>". */
   configureTitle: string;
   configureTitleEm: string;
-  aboutTitle: string;
-  aboutText: string;
   emptyBag: string;
   total: string;
   checkout: string;
@@ -82,6 +87,17 @@ export interface StoreCopy {
   /** Aviso rápido após adicionar (o nome do modelo entra no lugar de {model}). */
   added: string;
 }
+
+/**
+ * Vitrine do catálogo:
+ *   "simple"  → carrossel parado, com botão de ficha técnica (padrão);
+ *   "gallery" → carrossel com setas nas laterais e galeria abaixo;
+ *   "rolling" → bikes que chegam rodando, menu fixo por seções e galeria.
+ */
+export type Showcase = "simple" | "gallery" | "rolling";
+
+/** Visual pronto sobre a vitrine "rolling": com ele, o `theme.css` da loja só define cores. */
+type Look = "sport";
 
 interface StoreIdentity {
   /** Nome da loja (logo em texto, título da aba). */
@@ -91,6 +107,8 @@ interface StoreIdentity {
   /** Logo em imagem (opcional). Sem ela, o `name` aparece em texto. */
   logo?: string;
   alternateLogo?: string;
+  /** A logo é só um símbolo: o menu do visual "sport" escreve o nome da loja ao lado. */
+  logoIsSymbol?: boolean;
   /** Ícone da aba (opcional). */
   favicon?: string;
   /** Nome da linha de bikes que antecede o modelo no título (ex.: "Fold"). */
@@ -104,14 +122,11 @@ interface StoreIdentity {
 
   /** Cores do cenário (fundo e texto). */
   stage: { background: string; ink: string };
+  /** Fundo e texto do modo escuro. Sem ele, a loja não mostra o botão de tema. */
+  darkStage?: { background: string; ink: string };
 
   /** Troca automática de modelo quando o visitante fica parado. */
   autoplay?: { enabled: boolean; idleMs: number };
-
-  /** Número com DDI e DDD, só dígitos (ex.: "5522999999999"). Ativa "Finalizar pelo WhatsApp". */
-  whatsapp?: string;
-
-  copy: StoreCopy;
 }
 
 /** Campanha exibida no topo da galeria. */
@@ -119,11 +134,15 @@ export interface CatalogPromotion {
   heading: string;
   emphasis: string;
   avatar?: string;
+  /** Descrição do mascote para leitores de tela. */
+  avatarAlt?: string;
   avatarSpeech?: string;
   /** Com este texto, a tarja animada de busca e entrega aparece. */
   deliveryNotice?: string;
   deliveryHighlight?: string;
   deliveryDriver?: string;
+  /** Nome escrito na lateral da caminhonete. */
+  deliveryPlate?: string;
 }
 
 export interface CatalogContact {
@@ -131,6 +150,8 @@ export interface CatalogContact {
   label: string;
   banner?: string;
   promotion?: CatalogPromotion;
+  /** Frase curta em destaque na vitrine "rolling" (condição de pagamento, cidade), para lojas sem ofertas. */
+  heroNote?: { label: string; highlight: string };
   sections?: CatalogSections;
   information?: StoreInformation;
 }
@@ -146,6 +167,29 @@ export interface CatalogSections {
   }[];
   services: readonly { id: string; name: string; description: string }[];
   workshopImage: string;
+  /** Distribuidora parceira, com os produtos dela abaixo dos da loja. */
+  partner?: CatalogPartner;
+}
+
+/** Produto da distribuidora, sem preço: a consulta é pelo contato da loja. */
+export interface PartnerProduct {
+  /** Código no catálogo da distribuidora, enviado na mensagem do WhatsApp. */
+  id: string;
+  brand: string;
+  name: string;
+  detail: string;
+  image: string;
+}
+
+export interface CatalogPartner {
+  name: string;
+  logo: string;
+  label: string;
+  heading: string;
+  emphasis: string;
+  description: string;
+  /** Cada grupo vira uma aba. */
+  groups: readonly { name: string; products: readonly PartnerProduct[] }[];
 }
 
 export interface StoreInformation {
@@ -157,6 +201,8 @@ export interface StoreInformation {
   mapsUrl?: string;
   openingHours?: string;
   email?: string;
+  /** Perfil exibido no rodapé. */
+  instagram?: { handle: string; url: string };
   /** Telefone da loja, exibido no rodapé (ex.: "(27) 3063-8020"). */
   phone?: string;
   /** WhatsApp dos botões de consulta e pedido. */
@@ -193,6 +239,10 @@ export interface CatalogBikeColor {
     rotation?: number;
     /** Posição das rodas na foto. Com ela, as rodas giram quando a bike anda. */
     wheels?: BikeWheels;
+    /** Trecho do pneu traseiro atrás de um bagageiro, em graus no sentido horário a partir do topo (entre 134 e 360). */
+    rearRack?: readonly [from: number, to: number];
+    /** Trecho do pneu dianteiro atrás do garfo e do freio, em graus, quando foge do padrão [326, 353]. */
+    fork?: readonly [from: number, to: number];
   };
   /** Fotos de catálogo e simulações de montagem dependem de confirmação na loja. */
   illustrative?: boolean;
@@ -200,15 +250,25 @@ export interface CatalogBikeColor {
 
 export interface ConfigurableStore extends StoreIdentity {
   catalog?: never;
+  showcase?: never;
+  road?: never;
   models: BikeModel[];
   parts: BikePart[];
+  copy: StoreCopy;
+  /** Número com DDI e DDD, só dígitos (ex.: "5522999999999"). Ativa "Finalizar pelo WhatsApp". */
+  whatsapp?: string;
 }
 
-export type StoreConfig =
-  | ConfigurableStore
-  | (StoreIdentity & {
-      /** Vitrine com ficha do modelo e contato direto. */
-      catalog: CatalogContact;
-      models: CatalogBike[];
-      parts: [];
-    });
+export interface CatalogStore extends StoreIdentity {
+  /** Vitrine com ficha do modelo e contato direto. */
+  catalog: CatalogContact;
+  showcase?: Showcase;
+  look?: Look;
+  /** Faixa da pista que anda junto com as bikes na vitrine "rolling". */
+  road?: boolean;
+  models: CatalogBike[];
+  parts?: never;
+  copy: CatalogCopy;
+}
+
+export type StoreConfig = ConfigurableStore | CatalogStore;

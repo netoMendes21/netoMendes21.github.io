@@ -56,7 +56,11 @@ export function BikeReveal({ reduced }: { reduced: boolean }) {
       for (let row = 1; row < rows - 1; row++) {
         for (let column = 1; column < columns - 1; column++) {
           const cell = row * columns + column;
-          const neighbours = current[cell - 1] + current[cell + 1] + current[cell - columns] + current[cell + columns];
+          const neighbours =
+            current[cell - 1] +
+            current[cell + 1] +
+            current[cell - columns] +
+            current[cell + columns];
           const wave = (neighbours * 0.48 - previous[cell]) * 0.945;
           previous[cell] = wave;
 
@@ -78,8 +82,16 @@ export function BikeReveal({ reduced }: { reduced: boolean }) {
       const originX = Math.floor(x / CELL_WIDTH) + 1;
       const originY = Math.floor(y / CELL_HEIGHT) + 1;
 
-      for (let row = Math.max(1, originY - radius); row <= Math.min(rows - 2, originY + radius); row++) {
-        for (let column = Math.max(1, originX - radius); column <= Math.min(columns - 2, originX + radius); column++) {
+      for (
+        let row = Math.max(1, originY - radius);
+        row <= Math.min(rows - 2, originY + radius);
+        row++
+      ) {
+        for (
+          let column = Math.max(1, originX - radius);
+          column <= Math.min(columns - 2, originX + radius);
+          column++
+        ) {
           const distance = Math.hypot(column - originX, row - originY);
           if (distance < radius) current[row * columns + column] += power * (1 - distance / radius);
         }
@@ -94,8 +106,8 @@ export function BikeReveal({ reduced }: { reduced: boolean }) {
     const localPoint = (event: PointerEvent) => {
       const rect = surface.getBoundingClientRect();
       return {
-        x: (event.clientX - rect.left) * width / rect.width,
-        y: (event.clientY - rect.top) * height / rect.height,
+        x: ((event.clientX - rect.left) * width) / rect.width,
+        y: ((event.clientY - rect.top) * height) / rect.height,
       };
     };
 
@@ -115,7 +127,9 @@ export function BikeReveal({ reduced }: { reduced: boolean }) {
       ripple(point.x, point.y, 4, 3.8);
     };
 
-    const leave = () => { pointer = null; };
+    const leave = () => {
+      pointer = null;
+    };
     const focus = () => {
       if (width && height) ripple(width / 2, height * 0.7, 4, 2.8);
     };

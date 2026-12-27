@@ -1,0 +1,154 @@
+/*
+ * Vitrine "rolling": as bikes chegam rodando e freiam no centro.
+ * Menu fixo por seções, sem cápsula, com a ficha abrindo pela etiqueta
+ * abaixo da bike. O tema define --title-top, a posição do nome do modelo.
+ */
+
+.loja[data-showcase="rolling"] {
+  --brake: cubic-bezier(0.16, 0.84, 0.3, 1);
+}
+
+.loja[data-showcase="rolling"] .site-nav {
+  position: sticky;
+  z-index: 12;
+  margin-bottom: calc(-1 * var(--nav-height));
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.loja[data-showcase="rolling"] .site-nav .nav-links {
+  font-weight: 600;
+}
+
+.stage[data-showcase="rolling"] {
+  --controls-top: calc(var(--lineup-image-bottom) + max(92px, 100 * var(--u)));
+}
+
+.stage[data-showcase="rolling"][data-mobile="true"] {
+  --controls-top: calc(var(--lineup-image-bottom) + 90px);
+}
+
+.stage[data-showcase="rolling"] :is(.stage-glow, .watermark) {
+  display: none;
+}
+
+.stage[data-showcase="rolling"] .open-copy {
+  --on: var(--ink);
+}
+
+.stage[data-showcase="rolling"][data-mobile="false"] .lineup-title {
+  top: var(--title-top);
+  z-index: 3;
+}
+
+/* As bikes ficam no chão: quem dá vida à cena são as rodas. */
+.stage[data-showcase="rolling"] .bike .bike-float,
+.stage[data-showcase="rolling"] .bike.is-active::after {
+  animation: none;
+}
+
+.stage[data-showcase="rolling"] .bike-float {
+  display: grid;
+  align-items: end;
+}
+
+.stage[data-showcase="rolling"] .bike::after {
+  bottom: -2.5%;
+}
+
+/* ------------------------------------------------- etiqueta e controles */
+.stage[data-showcase="rolling"] .bike-specs-label {
+  position: absolute;
+  inset-block-start: calc(100% + clamp(24px, 28 * var(--u), 32px));
+  inset-inline-start: 50%;
+  display: grid;
+  place-items: center;
+  width: max-content;
+  translate: -50% 0;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    background-color 180ms ease;
+}
+
+.stage[data-showcase="rolling"] .bike.is-active .bike-specs-label {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.stage[data-showcase="rolling"] .pill:focus-visible ~ .bike-row .bike.is-active .bike-specs-label {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.stage[data-showcase="rolling"][data-catalog="true"] .lineup-controls {
+  inset: var(--controls-top) auto auto 50%;
+  transform: translateX(-50%);
+}
+
+.stage[data-showcase="rolling"][data-mobile] .lineup-controls .dots {
+  display: flex;
+}
+
+.stage[data-showcase="rolling"] .lineup-controls .arrow {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+}
+
+.stage[data-showcase="rolling"] .lineup-controls .arrow .icon {
+  width: 24px;
+  height: 24px;
+}
+
+/* ------------------------------------------------------- ficha e contato */
+
+/* No "Voltar" o cartão some na hora; a bike termina o caminho sozinha. */
+.stage[data-showcase="rolling"] .open-layer {
+  transition:
+    opacity 130ms ease-out,
+    visibility 130ms;
+}
+
+.loja[data-showcase="rolling"]:not([data-sheet-open]) .open-layer {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loja[data-showcase="rolling"] .catalog-cta:not(.catalog-cta-secondary) .icon {
+  filter: brightness(0) invert(1);
+}
+
+/* O ícone do Instagram já vem colorido: em branco viraria um quadrado. */
+.loja[data-showcase="rolling"] .catalog-cta:only-child .icon {
+  filter: none;
+}
+
+.loja[data-showcase="rolling"] .store-whatsapp-float {
+  transition:
+    opacity 220ms ease,
+    visibility 220ms;
+}
+
+/* A ficha tem o próprio botão do WhatsApp: o flutuante sai de cena. */
+.loja[data-showcase="rolling"][data-stage-in-view="true"][data-sheet-open] .store-whatsapp-float {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* --------------------------------------------------------------- galeria */
+.bike-ride {
+  will-change: transform;
+}
+
+.bike-ride[data-waiting] {
+  visibility: hidden;
+}
+
+.loja[data-showcase="rolling"] .bike-ride .rolling-bike > img {
+  height: auto;
+  transform: none;
+  transition: none;
+}

@@ -1,9 +1,17 @@
-import type { CatalogBikeColor, StoreConfig } from "../../loja/types.ts";
+import type { StoreConfig } from "../../loja/types.ts";
+import {
+  catalogCopy,
+  colorOptions,
+  storeAddress,
+  storeWhatsapp,
+} from "../../loja/catalogConfig.ts";
+import { whatsappUrl } from "../../loja/engine/whatsapp.ts";
 import logo from "./logo-zebike-transparente.webp";
 import favicon from "./logo.webp";
 import campaignAvatar from "./avatar-ze-ciclista.svg";
 import deliveryDriver from "./ze-motorista.webp";
 import { bikeColors } from "./bike-colors.ts";
+import { isapa } from "./isapa.ts";
 import selim from "./produtos/selim.webp";
 import pedais from "./produtos/pedais.webp";
 import bomba from "./produtos/bomba.webp";
@@ -11,23 +19,8 @@ import oficina from "./oficina.webp";
 import "./theme.css";
 import "./motion.css";
 
-const address = {
-  street: "Av. Alberto Torres, 134 · Centro",
-  city: "Campos dos Goytacazes/RJ",
-};
-const mapQuery = encodeURIComponent(`${address.street.replace(" · ", ", ")}, ${address.city}`);
-/** Recebe os pedidos e as consultas feitos pelos botões do site. */
-const whatsappNumber = "(22) 2733-6184";
 /** Contato da loja física, exibido só no rodapé. */
 const physicalStoreNumber = "(22) 99882-2868";
-const whatsappUrl = (number: string) => `https://wa.me/55${number.replace(/\D/g, "")}`;
-
-/** A primeira cor da lista é a que representa o modelo na vitrine. */
-const colorOptions = (colors: readonly CatalogBikeColor[]) => ({
-  image: colors[0].image,
-  color: colors[0].name,
-  colors,
-});
 
 const config: StoreConfig = {
   name: "Zé Bike & Fitness",
@@ -39,6 +32,9 @@ const config: StoreConfig = {
   currency: "BRL",
   fonts: { sans: "Exo 2", serif: "Exo 2", display: "Exo 2" },
   stage: { background: "#f3f5f9", ink: "#1b2133" },
+  darkStage: { background: "#101724", ink: "#edf2fb" },
+  showcase: "rolling",
+  road: true,
   autoplay: { enabled: true, idleMs: 3000 },
   catalog: {
     url: "https://www.instagram.com/ze_bike_fitness_/",
@@ -47,10 +43,12 @@ const config: StoreConfig = {
       heading: "Queima de",
       emphasis: "estoque",
       avatar: campaignAvatar,
+      avatarAlt: "Zé, o ciclista mascote da loja",
       avatarSpeech: "Pedalar é tudo de bom!",
       deliveryNotice: "Buscamos e entregamos a sua bike na sua residência",
       deliveryHighlight: "Venha para a Zé Bike!",
       deliveryDriver,
+      deliveryPlate: "Zé Bike",
     },
     sections: {
       products: [
@@ -107,13 +105,16 @@ const config: StoreConfig = {
         },
       ],
       workshopImage: oficina,
+      partner: isapa,
     },
     information: {
-      ...address,
-      mapsUrl: `https://www.google.com/maps/search/?api=1&query=${mapQuery}`,
+      ...storeAddress({
+        street: "Av. Alberto Torres, 134 · Centro",
+        city: "Campos dos Goytacazes/RJ",
+      }),
       openingHours: "Segunda a sexta-feira: 8h às 18h",
-      whatsappNumber,
-      whatsappUrl: whatsappUrl(whatsappNumber),
+      // Recebe os pedidos e as consultas feitos pelos botões do site.
+      ...storeWhatsapp("(22) 2733-6184"),
       physicalStoreWhatsapp: { number: physicalStoreNumber, url: whatsappUrl(physicalStoreNumber) },
     },
   },
@@ -262,25 +263,10 @@ const config: StoreConfig = {
       ],
     },
   ],
-  parts: [],
-  copy: {
-    navBikes: "Bikes",
-    navParts: "Ficha técnica",
-    navAbout: "Sobre",
-    bag: "Sacola",
-    price: "Preço",
-    back: "Voltar",
-    configureTitle: "Detalhes",
-    configureTitleEm: "da bike",
-    aboutTitle: "Zé Bike & Fitness",
-    aboutText:
-      "Revenda e manutenção de bicicletas no Centro de Campos dos Goytacazes. Revenda autorizada Oggi e Movement Fitness, com pneus coloridos, peças e acessórios.",
-    emptyBag: "Sua sacola está vazia.",
-    total: "Total",
-    checkout: "Finalizar",
-    remove: "Remover",
-    added: "{model} foi para a sacola",
-  },
+  copy: catalogCopy(
+    "Zé Bike & Fitness",
+    "Revenda e manutenção de bicicletas no Centro de Campos dos Goytacazes. Revenda autorizada Oggi e Movement Fitness, com pneus coloridos, peças e acessórios.",
+  ),
 };
 
 export default config;

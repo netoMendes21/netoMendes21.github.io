@@ -1,0 +1,11 @@
+/* Bike Shop Sul: cores da logo. */
+.loja[data-store="bikeshopsul"] {
+  --store-bar: #0b0a08;
+  --store-bar-ink: #f6f0df;
+  --brand: #f5bd13;
+  --brand-ink: #17150c;
+  --brand-text: #17150c;
+  --brand-mark: #f5bd13;
+  --brand-bright: #ffcb2e;
+  --logo-size: clamp(50px, 4.8vw, 64px);
+}

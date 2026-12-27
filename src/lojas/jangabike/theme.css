@@ -1,0 +1,8 @@
+/* Janga Bike: cores da logo. */
+.loja[data-store="jangabike"] {
+  --store-bar: #14100d;
+  --store-bar-ink: #f8f1ea;
+  --brand: #c24a05;
+  --brand-bright: #ff8a2b;
+  --logo-size: clamp(64px, 6vw, 82px);
+}

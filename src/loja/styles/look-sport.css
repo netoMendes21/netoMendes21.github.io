@@ -1,0 +1,403 @@
+/*
+ * Visual "sport" (`look: "sport"` no config.ts): menu na cor da marca, títulos
+ * em caixa-alta e galeria sem moldura. É o molde da EletroBike e das lojas de
+ * prospecção. O theme.css de cada loja define só estas variáveis:
+ *
+ *   --store-bar / --store-bar-ink   fundo e texto do menu (iguais aos da logo)
+ *   --brand / --brand-ink           cor da marca e o texto por cima dela
+ *   --logo-size                     altura da logo no menu
+ *
+ * Opcionais, quando a cor da marca não serve em todo lugar:
+ *   --brand-text      marca usada como texto sobre fundo claro (marcas claras)
+ *   --brand-bright    marca sobre o menu
+ *   --brand-mark      marca-texto atrás da marca da bike no título
+ *   --footer-bar / --footer-ink / --footer-link   rodapé, se o menu for claro
+ *   --title-style     "normal" tira o itálico dos títulos
+ *   --title-char      largura média da letra do título, em em (padrão 0.64)
+ */
+
+.loja[data-look="sport"] {
+  --brand-ink: #fff;
+  --brand-text: var(--brand);
+  --brand-bright: var(--brand);
+  --footer-bar: var(--store-bar);
+  --footer-ink: var(--store-bar-ink);
+  --footer-link: var(--brand-bright);
+  --footer-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  --store-muted: #575c63;
+  --contact-accent: var(--brand-text);
+  --contact-hover: color-mix(in srgb, var(--brand) 10%, #fff);
+  --contact-border: #d3d7db;
+  --store-cta-hover: color-mix(in srgb, var(--contact-accent) 82%, #000);
+  --logo-size: clamp(44px, 4.2vw, 56px);
+  --nav-padding: 11px;
+  --nav-height: calc(var(--logo-size) + 2 * var(--nav-padding) + 3px);
+}
+
+.loja[data-look="sport"]
+  :is(
+    .lineup-title,
+    .lineup-title .model-word,
+    .lineup-title .model-word em,
+    .catalog-title-brand,
+    .bike-gallery > h2,
+    .bike-gallery > h2 em,
+    .bike-gallery-model,
+    .bike-gallery-model em,
+    .catalog-heading h2,
+    .catalog-heading h2 em
+  ) {
+  font-family: var(--font-display);
+  font-style: var(--title-style, italic);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------------- menu */
+.loja[data-look="sport"] .site-nav {
+  grid-template-columns: minmax(0, 1fr) auto;
+  border-block-end: 3px solid var(--brand);
+  background: var(--store-bar);
+  color: var(--store-bar-ink);
+  --ink: var(--store-bar-ink);
+}
+
+.loja[data-look="sport"] .site-nav[data-scroll-hidden]:not(:has(:focus-visible)) {
+  transform: translateY(-110%);
+}
+
+.loja[data-look="sport"] .site-nav .catalog-emblem {
+  width: auto;
+}
+
+.loja[data-look="sport"] .site-nav .nav-links {
+  gap: clamp(16px, 2.4vw, 36px);
+  font-size: clamp(15px, 1.4vw, 18px);
+}
+
+.loja[data-look="sport"] .site-nav .nav-links > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.loja[data-look="sport"] .site-nav .nav-links > a::after {
+  bottom: 8px;
+  height: 2px;
+  background: var(--brand-bright);
+}
+
+.loja[data-look="sport"] .site-nav .nav-links > a[aria-current]::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* ------------------------------------------------------------- vitrine */
+.stage[data-look="sport"] {
+  --title-top: calc(var(--controls-top) + 44px + clamp(28px, 48 * var(--u), 52px));
+}
+
+.stage[data-look="sport"] .bike::before {
+  background: radial-gradient(
+    ellipse closest-side,
+    color-mix(in srgb, var(--cobalt) 80%, transparent),
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 350ms ease;
+}
+
+.stage[data-look="sport"] .bike-specs-label {
+  min-height: 40px;
+  padding: 0.45em 1.2em;
+  border-radius: 8px;
+  background: var(--footer-bar);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.stage[data-look="sport"] .bike-hit:hover .bike-specs-label {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+
+.stage[data-look="sport"][data-catalog="true"] .lineup-controls {
+  gap: 16px;
+}
+
+.stage[data-look="sport"] .lineup-controls .dots {
+  display: flex;
+  gap: 11px;
+}
+
+.stage[data-look="sport"] .lineup-controls .dot-active {
+  background: var(--brand-text);
+}
+
+.stage[data-look="sport"] .lineup-controls .arrow:hover {
+  color: var(--brand-text);
+}
+
+.stage[data-look="sport"] .lineup-title .model-word,
+.stage[data-look="sport"] .catalog-title-brand {
+  font-size: inherit;
+}
+
+.stage[data-look="sport"] .catalog-title-brand {
+  color: var(--brand-text);
+}
+
+.stage[data-look="sport"][data-mobile="false"] .lineup-title {
+  font-size: clamp(28px, 72 * var(--u), 78px);
+}
+
+.hero-note {
+  position: absolute;
+  z-index: 3;
+  top: var(--title-top);
+  right: calc(var(--frame-x) + 71 * var(--u));
+  display: grid;
+  justify-items: end;
+  gap: 0.3em;
+  margin: 0;
+  font-size: clamp(15px, 19 * var(--u), 20px);
+  line-height: 1.1;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.hero-note[data-hidden] {
+  opacity: 0;
+}
+
+.hero-note span {
+  color: var(--store-muted);
+}
+
+.hero-note strong {
+  font-size: 1.75em;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+/* Em telas médias o título e o destaque dividem a linha. */
+@media (max-width: 1200px) {
+  .stage[data-look="sport"][data-mobile="false"] .lineup-title {
+    font-size: min(
+      clamp(28px, 72 * var(--u), 78px),
+      calc(44vw / (var(--title-length) * var(--title-char, 0.64)))
+    );
+  }
+
+  .stage[data-look="sport"][data-mobile="false"] .hero-note strong {
+    max-width: 24vw;
+    text-align: end;
+    text-wrap: balance;
+  }
+}
+
+/* Em telas baixas o texto não disputa espaço com o botão do WhatsApp. */
+@media (max-height: 880px) {
+  .stage[data-look="sport"][data-mobile="false"] .hero-note {
+    right: max(calc(var(--frame-x) + 71 * var(--u)), 250px);
+  }
+}
+
+/* ------------------------------------------------- ficha na vitrine */
+
+.stage[data-look="sport"] .catalog-details .catalog-sheet {
+  padding: clamp(14px, 1.7vw, 24px) clamp(14px, 2vw, 28px);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.stage[data-look="sport"][data-mobile="false"] .catalog-sheet {
+  top: max(calc(var(--frame-y) + 127 * var(--u)), calc(var(--nav-height) + 16px));
+}
+
+.stage[data-look="sport"] .open-copy .model-label {
+  top: max(calc(var(--frame-y) + 122 * var(--u)), calc(var(--nav-height) + 20px));
+  font-weight: 600;
+}
+
+.stage[data-look="sport"] .catalog-sheet .catalog-specs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.loja[data-look="sport"] .catalog-specs > div {
+  border-color: var(--contact-border);
+  background: var(--stage);
+}
+
+.loja[data-look="sport"] .catalog-cta {
+  border-radius: 8px;
+}
+
+/* Marca-texto para marcas claras (amarelo, âmbar), ilegíveis como texto no fundo claro. */
+.loja[data-look="sport"] :is(.catalog-title-brand, .bike-gallery > h2 em) {
+  background: linear-gradient(var(--brand-mark, transparent) 0 0) 0 82% / var(--mark-width, 100%)
+    34% no-repeat;
+}
+
+/* O espaço depois da marca fica de fora do marca-texto. */
+.loja[data-look="sport"] .catalog-title-brand {
+  --mark-width: calc(100% - 0.24em);
+}
+
+/* Logo que é só um símbolo: o nome da loja aparece ao lado. */
+.loja[data-look="sport"] .site-nav:has(.nav-store-name) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.loja[data-look="sport"] .nav-store-name {
+  overflow: hidden;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(17px, 1.7vw, 23px);
+  font-style: var(--title-style, italic);
+  font-weight: 800;
+  line-height: 1.05;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------- galeria */
+.loja[data-look="sport"] :is(#bicicletas, #galeria) {
+  scroll-margin-top: var(--nav-height);
+}
+
+.stage[data-look="sport"][data-mobile="false"] {
+  margin-block-end: clamp(20px, 3vw, 48px);
+}
+
+.loja[data-look="sport"] .bike-gallery {
+  background: #fff;
+}
+
+.loja[data-look="sport"] .bike-gallery > h2 em {
+  color: var(--brand-text);
+}
+
+.loja[data-look="sport"]
+  :is(
+    .bike-gallery-category,
+    .bike-gallery-color-label,
+    .bike-gallery-filters button:not(:is(:hover, [aria-pressed="true"]))
+  ) {
+  color: var(--store-muted);
+}
+
+/* Sem moldura: a bike fica solta sobre os pontos que reagem ao mouse e some suave nas bordas. */
+.loja[data-look="sport"] :is(.bike-gallery-photo, .bike-gallery-preview-photo) {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 5% 95%, transparent);
+}
+
+.loja[data-look="sport"] :is(.bike-gallery-model, .bike-gallery-category) {
+  margin-inline: 4px;
+}
+
+.loja[data-look="sport"] .bike-gallery-close {
+  background: var(--footer-bar);
+  color: #fff;
+}
+
+.loja[data-look="sport"] .bike-gallery-dialog {
+  background: #fff;
+}
+
+.loja[data-look="sport"] .bike-gallery-dialog::backdrop {
+  background: rgb(11 12 14 / 0.72);
+}
+
+/* -------------------------------------------------------------- rodapé */
+.loja[data-look="sport"] .store-footer {
+  background: var(--footer-bar);
+  color: var(--footer-ink);
+  gap: 24px clamp(24px, 5vw, 80px);
+  padding: 36px max(clamp(24px, 4.5vw, 64px), calc((100% - 1180px) / 2)) 40px;
+  border-top: 3px solid var(--brand);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.loja[data-look="sport"] .store-footer h2 {
+  margin-block-end: 8px;
+  font-size: 1.1rem;
+}
+
+.loja[data-look="sport"] .store-footer a:hover {
+  color: var(--footer-link);
+}
+
+/* ------------------------------------------------------------ WhatsApp */
+
+.loja[data-look="sport"] :is(.store-whatsapp-icon, .store-whatsapp-label) {
+  box-shadow: 0 6px 18px rgb(11 12 14 / 0.16);
+}
+
+.loja[data-look="sport"] .store-whatsapp-label {
+  padding: 8px 13px;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* Fora da vitrine fica só o ícone, para não cobrir os cartões. */
+.loja[data-look="sport"][data-stage-in-view="false"] .store-whatsapp-label {
+  display: none;
+}
+
+/* ------------------------------------------------------------- celular */
+.stage[data-look="sport"][data-mobile="true"] {
+  --title-top: calc(var(--controls-top) + 72px);
+  --sport-title-size: clamp(26px, 38 * var(--u), 44px);
+  --sport-note-top: calc(var(--title-top) + 1.7 * var(--sport-title-size));
+}
+
+/* Encurta o fim da vitrine; com a ficha aberta ela volta à altura inteira. */
+.loja[data-look="sport"]:not([data-sheet-open]) .stage[data-mobile="true"] {
+  margin-block-end: calc(var(--sport-note-top) + 108px - max(100svh, 500px));
+}
+
+.stage[data-look="sport"][data-mobile="true"] .lineup-title {
+  top: var(--title-top);
+  /* Títulos longos encolhem para caber em uma linha. */
+  font-size: min(
+    var(--sport-title-size),
+    calc((100vw - 44px) / (var(--title-length) * var(--title-char, 0.64)))
+  );
+}
+
+.stage[data-look="sport"][data-mobile="true"] .hero-note {
+  top: var(--sport-note-top);
+  right: auto;
+  left: calc(var(--frame-x) + 22 * var(--u));
+  justify-items: start;
+}
+
+.stage[data-look="sport"][data-mobile="true"] .open-copy .model-label {
+  top: calc(var(--nav-height) + 14px);
+}
+
+.stage[data-look="sport"][data-mobile="true"] .catalog-sheet {
+  padding-bottom: 24px;
+}
+
+@media (max-width: 760px) {
+  .loja[data-look="sport"] .bike-gallery-preview-photo {
+    aspect-ratio: 4 / 3;
+  }
+
+  .loja[data-look="sport"] .store-whatsapp-label {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .loja[data-look="sport"] .store-footer {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 84px);
+  }
+}

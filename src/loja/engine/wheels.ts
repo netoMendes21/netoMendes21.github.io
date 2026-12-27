@@ -28,7 +28,7 @@ const OUTER = 1.02;
 /** Folga da textura em volta do pneu, relativa ao raio. */
 export const WHEEL_BLEED = 1.05;
 
-export interface WheelLayers {
+interface WheelLayers {
   body: HTMLCanvasElement;
   rear: HTMLCanvasElement;
   front: HTMLCanvasElement;
@@ -95,7 +95,12 @@ function wheelTexture(image: HTMLImageElement, wheel: BikeWheel, ring: Ring) {
   return canvas;
 }
 
-export function splitWheels(image: HTMLImageElement, wheels: BikeWheels): WheelLayers | null {
+export function splitWheels(
+  image: HTMLImageElement,
+  wheels: BikeWheels,
+  rearRack?: readonly [from: number, to: number],
+  fork?: readonly [from: number, to: number],
+): WheelLayers | null {
   const { naturalWidth: width, naturalHeight: height } = image;
   if (!width || !height) return null;
 
@@ -103,14 +108,16 @@ export function splitWheels(image: HTMLImageElement, wheels: BikeWheels): WheelL
   body.width = width;
   body.height = height;
   const context = body.getContext("2d");
-  const rear = wheelTexture(image, wheels[0], REAR);
-  const front = wheelTexture(image, wheels[1], FRONT);
+  const rearRing = rearRack ? { ...REAR, guards: [...REAR.guards, rearRack] } : REAR;
+  const frontRing = fork ? { ...FRONT, guards: [fork] } : FRONT;
+  const rear = wheelTexture(image, wheels[0], rearRing);
+  const front = wheelTexture(image, wheels[1], frontRing);
   if (!context || !rear || !front) return null;
 
   context.drawImage(image, 0, 0);
   context.globalCompositeOperation = "destination-out";
   wheels.forEach(([x, y, rx, ry], index) => {
-    const ring = index === 0 ? REAR : FRONT;
+    const ring = index === 0 ? rearRing : frontRing;
     context.save();
     context.translate(x * width, y * height);
     context.scale(rx * width, ry * height);

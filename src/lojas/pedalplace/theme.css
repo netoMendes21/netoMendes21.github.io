@@ -1,0 +1,12 @@
+/* Pedal Place Bike Shop: cores da logo. */
+.loja[data-store="pedalplace"] {
+  --store-bar: #0c0c0c;
+  --store-bar-ink: #f7f6e8;
+  --brand: #ffea1f;
+  --brand-ink: #17150c;
+  --brand-text: #17150c;
+  --brand-mark: #ffea1f;
+  --brand-bright: #ffea1f;
+  --logo-size: clamp(60px, 5.8vw, 78px);
+  --title-style: normal;
+}

@@ -6,7 +6,8 @@ import { BikeReveal } from "./BikeReveal.tsx";
 import { BikeRide } from "./BikeRide.tsx";
 import { CatalogModelContent, CatalogOfferPrice } from "./CatalogDetails.tsx";
 import { DeliveryScene } from "./DeliveryScene.tsx";
-import { IconChevron, IconClose, IconInstagram, IconRight } from "./Icons.tsx";
+import { FilterTabs } from "./FilterTabs.tsx";
+import { IconChevron, IconClose, IconInstagram, IconOpen } from "./Icons.tsx";
 import "./bike-gallery.css";
 
 interface BikeGalleryProps {
@@ -173,6 +174,7 @@ export function BikeGallery({ models, contact, money, reduced }: BikeGalleryProp
           notice={promotion.deliveryNotice}
           highlight={promotion.deliveryHighlight}
           driver={promotion.deliveryDriver}
+          plate={promotion.deliveryPlate}
           reduced={reduced}
         />
       )}
@@ -201,7 +203,7 @@ export function BikeGallery({ models, contact, money, reduced }: BikeGalleryProp
               <img
                 className="bike-gallery-mascot"
                 src={promotion.avatar}
-                alt="Zé, o ciclista mascote da loja"
+                alt={promotion.avatarAlt ?? ""}
                 width={747}
                 height={1149}
                 loading="lazy"
@@ -215,28 +217,15 @@ export function BikeGallery({ models, contact, money, reduced }: BikeGalleryProp
           Galeria de <em>bikes</em>
         </h2>
       )}
-      <div className="bike-gallery-filters" role="group" aria-label="Filtrar por marca">
-        {[null, ...brands.keys()].map((option) => (
-          <button
-            key={option ?? "all"}
-            type="button"
-            aria-pressed={brand === option}
-            onClick={() => setBrand(option)}
-          >
-            {option ?? "Todas"}
-            {brand === option && (
-              <motion.span
-                className="bike-gallery-underline"
-                layoutId="bike-gallery-brand"
-                aria-hidden="true"
-                transition={
-                  reduced ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 35 }
-                }
-              />
-            )}
-          </button>
-        ))}
-      </div>
+      <FilterTabs
+        id="bike-gallery-brand"
+        label="Filtrar por marca"
+        options={[null, ...brands.keys()]}
+        value={brand}
+        onChange={setBrand}
+        allLabel="Todas"
+        reduced={reduced}
+      />
       <p className="sr-only" role="status">
         {visibleModels.length} {visibleModels.length === 1 ? "modelo" : "modelos"}
         {brand && ` de ${brand}`}
@@ -340,7 +329,7 @@ export function BikeGallery({ models, contact, money, reduced }: BikeGalleryProp
                       <span className="bike-gallery-offer">
                         <CatalogOfferPrice offer={offer} money={money} />
                         <span className="bike-gallery-offer-action">
-                          Ver oferta <IconRight />
+                          Ver oferta <IconOpen />
                         </span>
                       </span>
                     )}

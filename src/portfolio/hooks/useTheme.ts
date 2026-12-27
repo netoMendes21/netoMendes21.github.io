@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-export type Theme = "light" | "dark";
+type Theme = "light" | "dark";
 
 const STORAGE_KEY = "portfolio-theme";
 const THEME_COLORS: Record<Theme, string> = {
@@ -10,9 +10,7 @@ const THEME_COLORS: Record<Theme, string> = {
 
 function readSavedTheme(): Theme {
   try {
-    return window.localStorage.getItem(STORAGE_KEY) === "light"
-      ? "light"
-      : "dark";
+    return window.localStorage.getItem(STORAGE_KEY) === "light" ? "light" : "dark";
   } catch {
     return "dark";
   }
