@@ -1,7 +1,7 @@
 import { useScrollReveal } from "../hooks/useScrollReveal.ts";
 import { cx } from "../utils/cx.ts";
-import neto from "../assets/images/neto.jpg";
-import netoAnime from "../assets/images/neto-anime.webp";
+import neto from "../assets/images/neto.webp";
+import netoIlustracao from "../assets/images/neto-ilustracao.webp";
 
 export function Hero() {
   const content = useScrollReveal<HTMLDivElement>();
@@ -30,10 +30,14 @@ export function Hero() {
       </div>
       <div ref={portrait.ref} className={cx("hero-portrait-wrap", portrait.revealClassName)}>
         <div className="portrait-glow" aria-hidden="true" />
-        <img src={neto} alt="José Luiz Neto" className="foto-perfil" />
-        <span className="foto-perfil foto-perfil-anime" aria-hidden="true">
-          <img src={netoAnime} alt="" width={700} height={875} />
-        </span>
+        <img src={neto} alt="José Luiz Neto" className="foto-perfil" width={550} height={550} />
+        <img
+          src={netoIlustracao}
+          alt=""
+          className="foto-perfil foto-perfil-ilustracao"
+          width={800}
+          height={800}
+        />
       </div>
     </section>
   );

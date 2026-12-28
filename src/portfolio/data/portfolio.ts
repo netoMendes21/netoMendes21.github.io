@@ -13,7 +13,7 @@ export interface Project {
   category: string;
   title: string;
   description: string;
-  /** Capa em 840 × 1077. */
+  /** Capa vertical, na proporção de 840 × 1077. */
   image: string;
   /** Cores do verso: fundo e texto. */
   colors: { back: string; ink: string };

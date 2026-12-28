@@ -41,7 +41,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .foto-perfil-anime {
+  .foto-perfil-ilustracao {
     animation: portrait-alternate-still 8s steps(1, end) infinite;
   }
 
