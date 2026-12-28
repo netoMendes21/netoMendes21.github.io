@@ -1,23 +1,31 @@
+/* O cabeçalho só reserva o espaço: quem aparece é a pílula flutuante. */
 .site-header {
   position: sticky;
   z-index: 10;
   top: 0;
-  border-bottom: 1px solid var(--line);
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: blur(18px);
+  display: flex;
+  height: 74px;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
 }
 
 .navigation {
   display: flex;
-  width: min(var(--content), calc(100% - 48px));
-  min-height: 74px;
-  margin: 0 auto;
+  padding: 6px;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  gap: 16px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  pointer-events: auto;
 }
 
 .brand {
+  margin-left: 14px;
   color: var(--text);
   background: linear-gradient(110deg, var(--accent) 0%, var(--accent-purple) 100%);
   background-clip: text;
@@ -35,45 +43,55 @@
   -webkit-text-fill-color: var(--accent);
 }
 
-.menu {
+.menu-wrap {
+  position: relative;
+}
+
+.menu,
+.menu-drop {
   display: flex;
+  gap: 2px;
+}
+
+.menu {
+  position: relative;
   margin: 0;
   padding: 0;
-  align-items: center;
-  gap: clamp(18px, 4vw, 44px);
   list-style: none;
 }
 
 .menu-link {
-  display: inline-block;
-  position: relative;
-  color: var(--muted);
+  display: block;
+  padding: 10px 18px;
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--text) 78%, transparent);
   font-size: 0.92rem;
   font-weight: 600;
+  line-height: 22px;
   text-decoration: none;
-  padding: 0.5rem 0;
-  transition: color 180ms ease;
+  white-space: nowrap;
 }
 
-.menu-link::after {
-  content: "";
-  height: 2px;
-  width: 0;
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  background: linear-gradient(90deg, var(--accent), var(--accent-purple));
-  transition: width 0.5s ease;
-}
-
-.menu-link:hover,
 .menu-link:focus-visible {
-  color: var(--text);
+  outline-offset: 2px;
 }
 
-.menu-link:hover::after,
-.menu-link:focus-visible::after {
-  width: 100%;
+.menu-ink {
+  position: absolute;
+  inset: -3px -12px;
+  filter: drop-shadow(0 3px 8px color-mix(in srgb, var(--accent) 38%, transparent));
+  pointer-events: none;
+}
+
+.menu-drop {
+  height: 100%;
+  padding: 3px 12px;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.34), transparent 42%), var(--accent-gradient);
+}
+
+.menu-drop .menu-link {
+  color: var(--accent-contrast);
 }
 
 .theme-toggle {

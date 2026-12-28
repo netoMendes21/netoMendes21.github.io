@@ -1,0 +1,304 @@
+.projetos {
+  padding-top: 76px;
+}
+
+.flip {
+  container-type: inline-size;
+}
+
+/* Miniaturas à esquerda, texto no meio e foto grande à direita. */
+.flip-layout {
+  --move: 0.7s cubic-bezier(0.65, 0, 0.3, 1);
+  --gap: 12px;
+  --hero-w: 430px;
+  --hero-h: 552px;
+  --hero-x: calc(100cqw - var(--hero-w));
+  --thumb-w: 108px;
+  --thumb-h: 129px;
+  --pile-w: 240px;
+  --pile-h: 308px;
+  position: relative;
+  display: grid;
+  min-height: var(--hero-h);
+  padding: 0 calc(var(--hero-w) + 56px) 0 calc(var(--thumb-w) + 64px);
+  align-items: center;
+}
+
+.flip-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--stage-h, var(--hero-h));
+  pointer-events: none;
+}
+
+/* As posições dependem de --slot, que só existe em cada card. */
+.flip-card {
+  --thumb-x: 0px;
+  --thumb-y: calc((var(--slot) - 1) * (var(--thumb-h) + var(--gap)));
+  position: absolute;
+  top: calc(50% - var(--pile-h) / 2 + var(--slot) * 9px);
+  left: calc(50% - var(--pile-w) / 2 + var(--slot) * 3px);
+  width: var(--pile-w);
+  height: var(--pile-h);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface-raised);
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    top var(--move),
+    left var(--move),
+    width var(--move),
+    height var(--move),
+    border-radius var(--move);
+  transition-delay: calc(var(--slot) * 25ms);
+}
+
+.flip-layout[data-open="true"] .flip-card {
+  top: var(--thumb-y);
+  left: var(--thumb-x);
+  width: var(--thumb-w);
+  height: var(--thumb-h);
+  border-radius: 12px;
+}
+
+.flip-layout[data-open="true"] .flip-card[data-hero="true"] {
+  top: 0;
+  left: var(--hero-x);
+  width: var(--hero-w);
+  height: var(--hero-h);
+  border-radius: 20px;
+}
+
+.flip-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.6s ease;
+}
+
+.flip-layout[data-open="true"] .flip-card[data-hero="false"]:hover img {
+  scale: 1.08;
+}
+
+/* A borda também é arredondada aqui para o vídeo não vazar nos cantos. */
+.flip-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.flip-video[data-started="true"] {
+  opacity: 1;
+}
+
+.flip-arrow {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.flip-open {
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  left: var(--hero-x);
+  display: grid;
+  width: var(--hero-w);
+  height: var(--hero-h);
+  padding: 18px;
+  align-items: start;
+  justify-items: end;
+  color: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.flip-layout[data-open="true"] .flip-open {
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 0.6s;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.flip-open .flip-arrow {
+  width: 40px;
+  height: 40px;
+  padding: 11px;
+  border-radius: 50%;
+  background: rgba(8, 13, 28, 0.62);
+  backdrop-filter: blur(8px);
+  rotate: -45deg;
+  transition: background-color 0.3s ease;
+}
+
+.flip-open:hover .flip-arrow {
+  background: rgba(8, 13, 28, 0.9);
+}
+
+.flip-pause {
+  position: absolute;
+  z-index: 11;
+  top: calc(var(--hero-h) - 58px);
+  left: calc(var(--hero-x) + var(--hero-w) - 58px);
+  display: grid;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(8, 13, 28, 0.62);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  cursor: pointer;
+  visibility: hidden;
+  transition: background-color 0.3s ease;
+}
+
+.flip-layout[data-open="true"] .flip-pause {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.flip-pause:hover {
+  background: rgba(8, 13, 28, 0.9);
+}
+
+.flip-pause svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+/* Os textos ficam empilhados: a altura é sempre a do maior, e a página não pula na troca. */
+.flip-copies {
+  display: grid;
+  min-width: 0;
+}
+
+.flip-copy {
+  grid-area: 1 / 1;
+  align-self: center;
+  visibility: hidden;
+}
+
+.flip-copy > * {
+  opacity: 0;
+  translate: 0 -8px;
+  transition:
+    opacity 0.25s ease,
+    translate 0.25s ease;
+}
+
+.flip-copy[data-active="true"] {
+  visibility: visible;
+}
+
+.flip-copy[data-active="true"] > * {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 0.6s ease var(--wait),
+    translate 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--wait);
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 22px;
+  }
+}
+
+.flip-count {
+  --wait: 0.32s;
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.flip-count strong {
+  color: var(--text);
+}
+
+.flip-title {
+  --wait: 0.37s;
+  margin: 0;
+  font-size: clamp(2rem, 4.4cqw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+.flip-category {
+  --wait: 0.42s;
+  margin: 14px 0 22px;
+  color: var(--accent-bright);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.flip-description {
+  --wait: 0.47s;
+  margin: 0;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.flip-links {
+  --wait: 0.52s;
+  display: flex;
+  margin-top: 28px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Telas menores: foto em cima, miniaturas logo abaixo e o texto por último. */
+@container (max-width: 940px) {
+  .flip-layout {
+    --stage-w: min(100cqw, 520px);
+    --stage-x: calc((100cqw - var(--stage-w)) / 2);
+    --gap: 10px;
+    --hero-w: var(--stage-w);
+    --hero-h: calc(var(--stage-w) * 1.28);
+    --hero-x: var(--stage-x);
+    --thumb-w: calc((var(--stage-w) - 3 * var(--gap)) / 4);
+    --thumb-h: calc(var(--thumb-w) * 1.15);
+    --stage-h: calc(var(--hero-h) + var(--gap) + var(--thumb-h));
+    padding: calc(var(--stage-h) + 28px) 0 0;
+  }
+
+  .flip-card {
+    --thumb-x: calc(var(--stage-x) + (var(--slot) - 1) * (var(--thumb-w) + var(--gap)));
+    --thumb-y: calc(var(--hero-h) + var(--gap));
+  }
+
+  .flip-copies {
+    width: var(--stage-w);
+    margin: 0 auto;
+  }
+
+  .flip-copy {
+    align-self: start;
+  }
+}

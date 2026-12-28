@@ -1,5 +1,5 @@
 import { projects } from "../data/portfolio.ts";
-import { PeelCards } from "./PeelCards.tsx";
+import { FlipGallery } from "./FlipGallery.tsx";
 import { SectionHeading } from "./SectionHeading.tsx";
 
 export function Projects() {
@@ -11,7 +11,7 @@ export function Projects() {
         title="Projetos em destaque"
         intro="Uma seleção de experiências que venho construindo."
       />
-      <PeelCards projects={projects} />
+      <FlipGallery projects={projects} />
     </section>
   );
 }

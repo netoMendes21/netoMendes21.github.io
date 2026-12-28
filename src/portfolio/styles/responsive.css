@@ -29,22 +29,33 @@
     scroll-padding-top: 72px;
   }
 
+  .site-header {
+    height: 62px;
+  }
+
   .navigation {
-    width: calc(100% - 32px);
-    min-height: 66px;
-    gap: 12px;
+    padding: 5px;
+    gap: 8px;
   }
 
   .brand {
-    font-size: 1.25rem;
+    margin-left: 10px;
+    font-size: 1.2rem;
   }
 
-  .menu {
-    gap: clamp(11px, 3.4vw, 20px);
+  .menu,
+  .menu-drop {
+    gap: 0;
   }
 
   .menu-link {
+    padding: 9px clamp(7px, 2.7vw, 14px);
     font-size: 0.78rem;
+  }
+
+  .theme-toggle {
+    width: 40px;
+    height: 40px;
   }
 
   .hero {
@@ -119,23 +130,17 @@
 }
 
 @media (max-width: 390px) {
-  .navigation {
-    width: calc(100% - 24px);
-  }
-
-  .menu {
-    gap: 10px;
-  }
-
-  .menu-link {
-    font-size: 0.72rem;
-  }
-
   .hero-actions {
     flex-direction: column;
   }
 
   .hero-actions .button {
     width: 100%;
+  }
+}
+
+@media (max-width: 350px) {
+  .brand {
+    display: none;
   }
 }

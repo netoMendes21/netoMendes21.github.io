@@ -52,10 +52,6 @@
     transition-duration: 0.01ms !important;
   }
 
-  .menu-link::after {
-    transition-duration: 0.5s !important;
-  }
-
   .skill-icon img {
     transition-duration: 0.5s !important;
   }
