@@ -21,12 +21,10 @@ export function About() {
   return (
     <section id="sobre" className="section sobre" aria-labelledby="sobre-title">
       <SectionHeading id="sobre-title" title="Sobre mim" />
-      <div className="sobre-layout">
-        <div className="sobre-copy">
-          {paragraphs.map((text) => (
-            <RevealParagraph key={text}>{text}</RevealParagraph>
-          ))}
-        </div>
+      <div className="sobre-copy">
+        {paragraphs.map((text) => (
+          <RevealParagraph key={text}>{text}</RevealParagraph>
+        ))}
       </div>
     </section>
   );

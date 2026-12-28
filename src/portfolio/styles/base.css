@@ -71,15 +71,34 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-body::before {
+/* Fundo animado. O degradê só aparece se o navegador não tiver WebGL2. */
+.aurora {
   position: fixed;
   z-index: -1;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100lvh;
   background:
     radial-gradient(ellipse at 78% 12%, rgba(124, 58, 237, 0.19), transparent 40%),
     radial-gradient(ellipse at 5% 60%, rgba(56, 189, 248, 0.14), transparent 38%);
-  content: "";
+  /* Em telas altas, a seção seguinte já aparece sem rolar: o brilho termina com a abertura. */
+  -webkit-mask-image: linear-gradient(#000 700px, rgba(0, 0, 0, 0.2) 860px);
+  mask-image: linear-gradient(#000 700px, rgba(0, 0, 0, 0.2) 860px);
   pointer-events: none;
+}
+
+/* As faixas passam por toda a tela: do lado do texto ficam fracas, para não atrapalhar a leitura. */
+.aurora canvas {
+  --text-side: rgba(0, 0, 0, 0.28);
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image: linear-gradient(90deg, var(--text-side) 50%, #000 74%);
+  mask-image: linear-gradient(90deg, var(--text-side) 50%, #000 74%);
+}
+
+.aurora canvas:not([hidden]) {
+  display: block;
 }
 
 a {

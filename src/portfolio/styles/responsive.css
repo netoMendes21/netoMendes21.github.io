@@ -1,3 +1,10 @@
+@media (max-width: 1100px) {
+  .aurora canvas {
+    -webkit-mask-image: linear-gradient(90deg, var(--text-side) 60%, #000 85%);
+    mask-image: linear-gradient(90deg, var(--text-side) 60%, #000 85%);
+  }
+}
+
 @media (max-width: 800px) {
   .hero {
     min-height: auto;
@@ -9,17 +16,15 @@
   .hero-portrait-wrap {
     min-height: 300px;
   }
-
-  .projetos-box {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .sobre-layout {
-    gap: 28px;
-  }
 }
 
 @media (max-width: 600px) {
+  /* Aqui a foto fica em cima e o texto embaixo. */
+  .aurora canvas {
+    -webkit-mask-image: linear-gradient(#000 22%, var(--text-side) 42%);
+    mask-image: linear-gradient(#000 22%, var(--text-side) 42%);
+  }
+
   html {
     scroll-padding-top: 72px;
   }
@@ -84,10 +89,6 @@
     margin-bottom: 28px;
   }
 
-  .sobre-layout {
-    gap: 18px;
-  }
-
   .sobre-copy {
     font-size: 0.98rem;
   }
@@ -103,33 +104,6 @@
   .skill-icon img {
     width: 42px;
     height: 42px;
-  }
-
-  .projetos-box {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
-  .projetos-card {
-    display: grid;
-    grid-template-columns: 1fr;
-  }
-
-  .projetos-imagem {
-    height: auto;
-    aspect-ratio: 16 / 10;
-  }
-
-  .caixa-textos-projetos {
-    padding: 18px;
-  }
-
-  .info-project {
-    display: none;
-  }
-
-  .project-links {
-    padding-top: 12px;
   }
 
   .contato {

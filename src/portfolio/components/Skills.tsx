@@ -32,7 +32,7 @@ export function Skills() {
         aria-roledescription="carrossel"
         aria-label="Tecnologias que estudo e pratico"
       >
-        <div className="skills-track is-ready">
+        <div className="skills-track">
           <SkillsSet />
           {/* A segunda sequência mantém a animação contínua; fica oculta para leitores de tela. */}
           <SkillsSet duplicate />

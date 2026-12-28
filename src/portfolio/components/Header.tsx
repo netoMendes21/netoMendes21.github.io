@@ -1,4 +1,4 @@
-import { useTheme } from "../hooks/useTheme.ts";
+import type { Theme } from "../hooks/useTheme.ts";
 
 const menuItems = [
   { href: "#inicio", label: "Início" },
@@ -7,8 +7,12 @@ const menuItems = [
   { href: "#contato", label: "Contato" },
 ];
 
-export function Header() {
-  const { theme, toggleTheme } = useTheme();
+interface HeaderProps {
+  theme: Theme;
+  toggleTheme: () => void;
+}
+
+export function Header({ theme, toggleTheme }: HeaderProps) {
   const isLight = theme === "light";
   const toggleLabel = isLight ? "Ativar modo escuro" : "Ativar modo claro";
 
@@ -29,7 +33,6 @@ export function Header() {
         </ul>
         <button
           className="theme-toggle"
-          id="theme-toggle"
           type="button"
           aria-label={toggleLabel}
           aria-pressed={isLight}

@@ -21,13 +21,9 @@
   color: var(--muted);
 }
 
-.sobre-layout {
-  display: flex;
-  justify-content: center;
-}
-
 .sobre-copy {
   max-width: 820px;
+  margin: 0 auto;
   color: var(--muted);
   font-size: 1.04rem;
   text-align: center;
@@ -61,9 +57,6 @@
 .skills-track {
   display: flex;
   width: max-content;
-}
-
-.skills-track.is-ready {
   animation: skills-marquee 36s linear infinite;
   will-change: transform;
 }

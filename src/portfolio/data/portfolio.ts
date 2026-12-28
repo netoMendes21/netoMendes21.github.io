@@ -1,6 +1,8 @@
-import calculadoraImc from "../assets/images/calculadora-imc.png";
-import listaPaises from "../assets/images/lista-paises.png";
-import ecommerce from "../assets/images/ecommerce-site-cut.svg";
+import resenhaClub from "../assets/projetos/resenha-club.webp";
+import lineFins from "../assets/projetos/line-fins.webp";
+import calculadoraImc from "../assets/projetos/calculadora-imc.webp";
+import listaPaises from "../assets/projetos/lista-paises.webp";
+import brunoImportados from "../assets/projetos/bruno-importados.webp";
 
 interface Skill {
   name: string;
@@ -11,10 +13,13 @@ export interface Project {
   category: string;
   title: string;
   description: string;
+  /** Capa em 840 × 1077. */
   image: string;
-  imageAlt: string;
+  /** Cores do verso: fundo e texto. */
+  colors: { back: string; ink: string };
   liveUrl: string;
-  repoUrl: string;
+  /** Sem este campo, o card não mostra o botão do repositório (código privado). */
+  repoUrl?: string;
 }
 
 type ContactIcon = "whatsapp" | "mail" | "linkedin" | "github";
@@ -42,12 +47,31 @@ export const skills: Skill[] = [
 
 export const projects: Project[] = [
   {
+    category: "Barbearia",
+    title: "Resenha Club",
+    description:
+      "Aplicativo para barbearias com agendamento, planos e gestão. Na demonstração, você entra como cliente ou como gestor.",
+    image: resenhaClub,
+    colors: { back: "#bff0cf", ink: "#0c2a1b" },
+    // Com ?demo, tudo roda no navegador do visitante, sem tocar no banco real nem enviar SMS.
+    liveUrl: "https://projeto-barbearia-plum.vercel.app/?demo",
+  },
+  {
+    category: "Loja de Surf",
+    title: "Line Fins Quilhas",
+    description:
+      "Loja virtual de quilhas de surf FCS e Futures, com busca, sacola e pedido que segue pronto para o WhatsApp.",
+    image: lineFins,
+    colors: { back: "#f6e04a", ink: "#1c1a08" },
+    liveUrl: "https://line-fins-quilhas.vercel.app/",
+  },
+  {
     category: "Saúde",
     title: "Calculadora de IMC",
     description:
-      "Uma ferramenta simples para calcular o Índice de Massa Corporal a partir de peso e altura, apresentando o resultado de forma rápida e fácil de entender.",
+      "Calcula o Índice de Massa Corporal a partir do peso e da altura, com um resultado rápido e fácil de entender.",
     image: calculadoraImc,
-    imageAlt: "Tela da calculadora de IMC",
+    colors: { back: "#f8cfc2", ink: "#3a1510" },
     liveUrl: "https://projeto-calculadora-imc-mu.vercel.app/",
     repoUrl: "https://github.com/netoMendes21/Calculadora-IMC",
   },
@@ -55,9 +79,9 @@ export const projects: Project[] = [
     category: "Explorando os Países",
     title: "Catálogo de Países",
     description:
-      "Uma interface para explorar países e suas informações, organizada para tornar a consulta mais prática e a navegação mais clara.",
+      "Uma interface para explorar países e suas informações, com consulta prática e navegação clara.",
     image: listaPaises,
-    imageAlt: "Tela de uma lista de países",
+    colors: { back: "#b9d6ff", ink: "#0b2145" },
     liveUrl: "https://mp-lista-de-paises-next-nine.vercel.app/",
     repoUrl: "https://github.com/netoMendes21/Lista-de-Paises",
   },
@@ -65,9 +89,9 @@ export const projects: Project[] = [
     category: "Loja Virtual",
     title: "Bruno Importados",
     description:
-      "Loja virtual demonstrativa de camisas, kits e roupas de treino. Reúne vitrine de produtos, busca, filtros, seleção de tamanho e carrinho persistente, com checkout ilustrativo e alternância entre tema claro e escuro.",
-    image: ecommerce,
-    imageAlt: "Recorte da página inicial da loja Bruno Importados",
+      "Loja demonstrativa de camisas, kits e roupas de treino, com busca, filtros, carrinho e tema claro e escuro.",
+    image: brunoImportados,
+    colors: { back: "#f0e3c8", ink: "#33100f" },
     liveUrl: "https://e-commerce-bruno-importados.vercel.app/",
     repoUrl: "https://github.com/netoMendes21/E-commerce-Bruno-importados",
   },
